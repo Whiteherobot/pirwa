@@ -1,6 +1,6 @@
 // Prueba de punta a punta en devnet con el cliente real:
 // Rosa paga 5,20 en Coral y luego intenta pagar en una tienda no registrada.
-// Uso: yarn devnet:probar
+// Uso: yarn devnet:probar   (EN_CADENA=1 deja los rechazos como transacciones fallidas en devnet)
 
 import fs from "node:fs";
 import path from "node:path";
@@ -21,6 +21,7 @@ const cliente = crearClienteReal({
   hijo: devnet.hijo,
   beneficiario: devnet.beneficiario,
   mint: devnet.mint,
+  rechazosEnCadena: process.env.EN_CADENA === "1",
 });
 
 const coral = devnet.comercios.find((c: { nombre: string }) => c.nombre.startsWith("Coral"));
@@ -37,7 +38,8 @@ try {
   process.exit(1);
 } catch (e) {
   if (!(e instanceof ErrorRemesa)) throw e;
-  console.log("Tienda no registrada rechazada:", e.codigo, "·", e.message);
+  console.log("Tienda no registrada rechazada:", e.codigo, "·", e.codigoPrograma ?? "", "·", e.message);
+  if (e.firma) console.log("Rechazo en el explorador: https://explorer.solana.com/tx/" + e.firma + "?cluster=devnet");
 }
 
 // En casa: reparte el Coral en Escuela 2,50 + Salud 1,20 + Comida 1,50
