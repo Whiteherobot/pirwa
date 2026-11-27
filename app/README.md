@@ -92,6 +92,14 @@ Después de pagar, "Ver comprobante" abre la transacción en el explorador de de
 - Demo en mock: con `npm run dev`, desde la consola del navegador `__clienteMock.pay("<wallet comercio>", 5_200_000n)` simula a Rosa pagando mientras se muestra el panel. No existe en el build de producción.
 - Fuera del MVP: "Crear encargo", "Nuevo bolsillo" (el programa tiene 4 bolsillos fijos), "Pedido de Rosa" y "Pausar pagos".
 
+## Comercio (A7)
+
+- `/comercio`: escribe el monto y muestra el QR de cobro (`solana:<wallet>?amount=<dólares>`, solo dirección + monto). Cuando llega a su dirección un recibo **nuevo** por **ese** monto, pasa solo a `/comercio/recibido`.
+- `/comercio/recibido`: pago recibido, comisión $0,00, enlace al recibo y cobros de hoy.
+- `/comercio/retirar`: **simulado**. Pollar no cubre Ecuador, así que el paso a banco todavía no existe; solo resta el monto del saldo que se muestra.
+- El sdk no tiene lecturas para el comercio, así que la app las arma sin tocarlo (`lib/useCobros.ts`): los cobros son los recibos de la remesa a esa dirección, y el saldo es la cuenta USDC del comercio en devnet (`devnet.json → comercios[].token`) o la suma de cobros en mock. Solo ve los pagos de esta remesa.
+- En mock, "Simular pago recibido (demo)" hace de Rosa pagando ese QR. En devnet se espera el pago real: con la mamá en otro navegador o celular escaneando el QR, la pantalla cambia sola.
+
 ## Orden de trabajo
 
 A1 Pollar login de prueba · A2 esqueleto · A3 pantallas de la mamá · A4 login real en devnet · A5 Mis pagos y repartir · A6 hijo · A7 comercio.

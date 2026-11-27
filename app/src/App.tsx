@@ -13,6 +13,7 @@ import Pagado from "./pantallas/mama/Pagado";
 import NoSePudo from "./pantallas/mama/NoSePudo";
 import MisPagos from "./pantallas/mama/MisPagos";
 import PanelHijo from "./pantallas/hijo/Panel";
+import { Cobrar, Recibido, RetirarBanco } from "./pantallas/comercio/Comercio";
 import EntrarHijo from "./pantallas/hijo/Entrar";
 import { DetalleRecibo, RecibosHijo } from "./pantallas/hijo/Recibos";
 import { Recargar, Reglas, Retirar } from "./pantallas/hijo/Acciones";
@@ -92,10 +93,11 @@ const router = createBrowserRouter([
           />
         ),
         children: [
-          { index: true, element: <Pendiente titulo="Cobrar con QR" tarea="A7" /> },
-          { path: "retirar", element: <Pendiente titulo="Retirar a banco" tarea="A7" /> },
+          { index: true, element: <Cobrar /> },
+          { path: "retirar", element: <RetirarBanco /> },
         ],
       },
+      { path: "recibido", element: <Recibido /> },
     ],
   },
   { path: "*", element: <Navigate to="/" replace /> },
