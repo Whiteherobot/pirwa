@@ -42,6 +42,20 @@ Anchor usa `Buffer` de Node. En Vite agrega `vite-plugin-node-polyfills` (o defi
 
 Cuando tengas la dirección de la wallet que crea Pollar al entrar con Google, pásala a Michi. Él corre `BENEFICIARIO=<dirección> yarn devnet:setup` y la remesa de la demo queda a nombre de esa wallet. Para darle USDC de prueba a cualquier wallet: `yarn devnet:usdc <dirección> <monto>`.
 
+## Estructura de la app (A2)
+
+```bash
+cd app && npm install && npm run dev   # http://localhost:5173
+```
+
+- `VITE_USE_MOCK=false npm run dev` lee el programa real en devnet (usa `sdk/devnet.json`).
+- Rutas: `/` elegir rol · `/mama` · `/hijo` · `/comercio`. Abrir una ruta de rol entra con la cuenta de demo de ese rol.
+- `src/lib/sesion.tsx`: rol, billetera y `Cliente`. Las pantallas usan `useSesion()` y no saben si es mock o devnet. En mock hay un solo cliente para toda la app: lo que paga la mamá lo ve el hijo.
+- `src/wallet/`: `phantom.ts` (adaptador real), `billetera.ts` (mock y solo lectura).
+- `src/estilos/tokens.css`: colores, fuentes y radios del diseño. `src/ui/`: Botón, Tarjeta, Monto, Bolsillo, BarraLimite, Chip, Direccion, TabBar, Hoja.
+- `src/lib/formato.ts`: `dinero(m)` → `$1.240,50`, `leerMonto("5,20")` → `5200000n`, `recortar(dir)`.
+- La app usa npm y fija `@solana/web3.js` 1.98.0 (igual que el workspace). Los paquetes que importa `../sdk` se resuelven desde `app/node_modules` (`resolve.dedupe` en Vite y `paths` en tsconfig).
+
 ## Orden de trabajo
 
 A1 Pollar login de prueba · A2 esqueleto · A3 pantallas de la mamá · A4 login real en devnet · A5 Mis pagos y repartir · A6 hijo · A7 comercio.
