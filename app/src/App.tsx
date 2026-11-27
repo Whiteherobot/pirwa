@@ -4,7 +4,8 @@ import { ProveedorPhantom, RUTA_VUELTA } from "./wallet/phantom";
 import Volver from "./pantallas/Volver";
 import { Iconos } from "./ui";
 import { ConPestanas, GuardiaRol } from "./pantallas/comun";
-import ElegirRol from "./pantallas/ElegirRol";
+import Entrada from "./pantallas/Entrada";
+import DemoGuiada from "./pantallas/DemoGuiada";
 import InicioMama from "./pantallas/mama/Inicio";
 import EntrarMama from "./pantallas/mama/Entrar";
 import Escanear from "./pantallas/mama/Escanear";
@@ -20,7 +21,8 @@ import { DetalleRecibo, RecibosHijo } from "./pantallas/hijo/Recibos";
 import { Recargar, Reglas, Retirar } from "./pantallas/hijo/Acciones";
 
 const router = createBrowserRouter([
-  { path: "/", element: <ElegirRol /> },
+  { path: "/", element: <Entrada /> },
+  { path: "/demo", element: <DemoGuiada /> },
   { path: RUTA_VUELTA, element: <Volver /> },
   { path: "/mama/entrar", element: <EntrarMama /> },
   { path: "/hijo/entrar", element: <EntrarHijo /> },
