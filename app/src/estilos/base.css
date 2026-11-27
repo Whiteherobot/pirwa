@@ -282,6 +282,10 @@ button {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  /* En celulares chicos la hoja puede ser más alta que la pantalla: se desplaza por dentro. */
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   animation: subir 0.2s ease-out;
 }
 .hoja__asa {
@@ -392,3 +396,75 @@ button {
   align-items: center;
   justify-content: center;
 }
+
+/* --- A5: mis pagos y repartir --- */
+.seccion {
+  font-size: 18px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+.pago-pendiente {
+  background: var(--tarjeta);
+  border: 2px solid var(--dinero-barra);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pago-hecho {
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 17px;
+}
+.dos-botones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.reparto {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 8px;
+  align-items: center;
+  font-size: 18px;
+}
+.reparto input {
+  height: 48px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1.5px solid var(--linea);
+  text-align: right;
+  padding: 0 10px;
+  font: 800 19px var(--f-monto);
+  font-variant-numeric: tabular-nums;
+  background: #fff;
+  color: var(--tinta);
+}
+.reparto input[aria-invalid="true"] {
+  border-color: var(--rechazo);
+}
+.cuadra {
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.cuadra--si {
+  background: var(--exito-suave);
+  color: var(--exito-texto);
+}
+.cuadra--no {
+  background: var(--dinero-suave);
+  color: var(--dinero-texto);
+}
+.color-salud { color: var(--exito); }
+.color-escuela { color: var(--accion); }
+.color-comida { color: var(--texto-3); }
+.color-libre { color: var(--dinero); }
+.color-emergencia { color: var(--rechazo); }
