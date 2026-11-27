@@ -4,8 +4,18 @@
   "private": true,
   "type": "module",
   "main": "index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./client": "./client.ts",
+    "./devnet.json": "./devnet.json"
+  },
   "scripts": {
     "test": "tsx --test mock.test.ts"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "1.1.2",
+    "@solana/spl-token": "0.4.13",
+    "@solana/web3.js": "1.98.0"
   },
   "devDependencies": {
     "tsx": "4.19.2",
