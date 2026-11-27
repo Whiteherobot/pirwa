@@ -1,0 +1,220 @@
+// Cliente real contra el programa en devnet. Implementa la misma interfaz que mock.ts.
+
+import * as anchorNs from "@anchor-lang/core";
+import type { Idl, Program as TProgram } from "@anchor-lang/core";
+
+// En Node, Anchor se carga como CommonJS y sus exports viven en `default`;
+// en el navegador (Vite) vienen como exports normales. Esto cubre los dos casos.
+const anchor = ((anchorNs as { default?: typeof anchorNs }).default ?? anchorNs) as typeof anchorNs;
+export const { AnchorProvider, BN, Program } = anchor;
+type BN = InstanceType<typeof anchor.BN>;
+type Program<T extends Idl> = TProgram<T>;
+import { Connection, Keypair, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
+import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import idlJson from "./idl/remesa.json" with { type: "json" };
+import type { Remesa as RemesaPrograma } from "./idl/remesa";
+import {
+  BOLSILLOS,
+  Billetera,
+  Bolsillo,
+  Cliente,
+  ErrorRemesa,
+  Recibo,
+  Remesa,
+} from "./types";
+
+export const PROGRAM_ID = new PublicKey(idlJson.address);
+
+const texto = (s: string) => new TextEncoder().encode(s);
+const u64le = (n: bigint) => {
+  const b = new Uint8Array(8);
+  new DataView(b.buffer).setBigUint64(0, n, true);
+  return b;
+};
+const pda = (semillas: Uint8Array[]) => PublicKey.findProgramAddressSync(semillas, PROGRAM_ID)[0];
+
+export const pdaRemesa = (hijo: PublicKey, beneficiario: PublicKey) =>
+  pda([texto("remesa"), hijo.toBytes(), beneficiario.toBytes()]);
+export const pdaBoveda = (remesa: PublicKey) => pda([texto("boveda"), remesa.toBytes()]);
+export const pdaComercio = (wallet: PublicKey) => pda([texto("comercio"), wallet.toBytes()]);
+export const pdaRecibo = (remesa: PublicKey, n: bigint) => pda([texto("recibo"), remesa.toBytes(), u64le(n)]);
+
+const aBigint = (x: BN | { toString(): string }) => BigInt(x.toString());
+const aBN = (x: bigint) => new BN(x.toString());
+
+export function billeteraDesdeKeypair(kp: Keypair): Billetera {
+  return {
+    publicKey: kp.publicKey.toBase58(),
+    async signTransaction<T>(tx: T) {
+      (tx as unknown as Transaction).partialSign(kp);
+      return tx;
+    },
+  };
+}
+
+export function crearPrograma(connection: Connection, billetera: Billetera) {
+  const wallet = {
+    publicKey: new PublicKey(billetera.publicKey),
+    signTransaction: <T>(tx: T) => billetera.signTransaction(tx),
+    signAllTransactions: <T>(txs: T[]) => Promise.all(txs.map((t) => billetera.signTransaction(t))),
+  };
+  const provider = new AnchorProvider(connection, wallet as never, { commitment: "confirmed" });
+  return new Program(idlJson as Idl, provider) as unknown as Program<RemesaPrograma>;
+}
+
+function traducirError(e: unknown): never {
+  const err = e as { error?: { errorCode?: { code?: string } }; logs?: string[]; message?: string };
+  const txt = [err.error?.errorCode?.code, ...(err.logs ?? []), err.message].join(" ");
+  if (/ComercioNoRegistrado|AccountNotInitialized/.test(txt))
+    throw new ErrorRemesa("comercio_no_registrado", "Este comercio no está registrado. No se le cobró nada.");
+  if (/SaldoInsuficiente|insufficient funds/.test(txt))
+    throw new ErrorRemesa("saldo_insuficiente", "No alcanza el saldo. No se le cobró nada.");
+  throw e;
+}
+
+export interface OpcionesClienteReal {
+  connection: Connection;
+  billetera: Billetera; // quien firma: el hijo, la mamá o el comercio, según la pantalla
+  hijo: string;
+  beneficiario: string;
+  mint: string;
+}
+
+export function crearClienteReal(op: OpcionesClienteReal): Cliente {
+  const program = crearPrograma(op.connection, op.billetera);
+  const yo = new PublicKey(op.billetera.publicKey);
+  const mint = new PublicKey(op.mint);
+  const remesa = pdaRemesa(new PublicKey(op.hijo), new PublicKey(op.beneficiario));
+  const boveda = pdaBoveda(remesa);
+
+  type CuentaRecibo = Awaited<ReturnType<typeof program.account.recibo.fetch>>;
+  const aRecibo = (direccion: PublicKey, r: CuentaRecibo, firma?: string): Recibo => {
+    const splits: Partial<Record<Bolsillo, bigint>> = {};
+    r.splits.forEach((s, i) => {
+      if (!s.isZero()) splits[BOLSILLOS[i]] = aBigint(s);
+    });
+    const hash = Array.from(r.facturaHash, (b) => b.toString(16).padStart(2, "0")).join("");
+    return {
+      id: direccion.toBase58(),
+      monto: aBigint(r.monto),
+      comercio: r.comercio.toBase58(),
+      fecha: Number(r.fecha.toString()),
+      estado: "repartido" in r.estado ? "repartido" : "por_repartir",
+      emergencia: r.emergencia,
+      splits: Object.keys(splits).length ? splits : undefined,
+      facturaHash: /^0+$/.test(hash) ? undefined : hash,
+      firma,
+    };
+  };
+
+  const pendiente = (tarea: string) => async (): Promise<never> => {
+    throw new Error(`Todavía no está en el programa (${tarea}). Usa el mock para esta pantalla.`);
+  };
+
+  return {
+    async getRemesa(): Promise<Remesa> {
+      const r = await program.account.remesa.fetch(remesa);
+      const saldo = await op.connection.getTokenAccountBalance(boveda);
+      const bolsillos = Object.fromEntries(
+        BOLSILLOS.map((b, i) => [b, { limite: aBigint(r.bolsillos[i].limite), gastado: aBigint(r.bolsillos[i].gastado) }]),
+      ) as Remesa["bolsillos"];
+      return {
+        direccion: remesa.toBase58(),
+        hijo: r.hijo.toBase58(),
+        beneficiario: r.beneficiario.toBase58(),
+        total: BigInt(saldo.value.amount),
+        emergencia: aBigint(r.emergencia),
+        bolsillos,
+      };
+    },
+
+    async listRecibos() {
+      const todos = await program.account.recibo.all([{ memcmp: { offset: 8, bytes: remesa.toBase58() } }]);
+      return todos
+        .sort((a, b) => b.account.id.cmp(a.account.id))
+        .map((x) => aRecibo(x.publicKey, x.account));
+    },
+
+    onRecibo(cb) {
+      const id = op.connection.onProgramAccountChange(
+        PROGRAM_ID,
+        (info) => {
+          try {
+            const r = program.coder.accounts.decode("recibo", info.accountInfo.data) as CuentaRecibo;
+            if (r.remesa.equals(remesa)) cb(aRecibo(info.accountId, r));
+          } catch {
+            // no es un recibo
+          }
+        },
+        "confirmed",
+        [{ memcmp: { offset: 8, bytes: remesa.toBase58() } }],
+      );
+      return () => void op.connection.removeProgramAccountChangeListener(id);
+    },
+
+    async getComercio(direccion) {
+      let wallet: PublicKey;
+      try {
+        wallet = new PublicKey(direccion);
+      } catch {
+        return null;
+      }
+      const c = await program.account.comercio.fetchNullable(pdaComercio(wallet));
+      if (!c) return null;
+      return { direccion, nombre: c.nombre, categoria: BOLSILLOS[c.categoria], registrado: c.registrado };
+    },
+
+    async fund(monto) {
+      return program.methods
+        .fund(aBN(monto))
+        .accountsPartial({
+          hijo: yo,
+          remesa,
+          mint,
+          origen: getAssociatedTokenAddressSync(mint, yo),
+          boveda,
+          tokenProgram: TOKEN_PROGRAM_ID,
+        })
+        .rpc();
+    },
+
+    async pay(comercio, monto) {
+      const wallet = new PublicKey(comercio);
+      const n = aBigint((await program.account.remesa.fetch(remesa)).numRecibos);
+      const recibo = pdaRecibo(remesa, n);
+      let firma: string;
+      try {
+        firma = await program.methods
+          .pay(aBN(monto))
+          .accountsPartial({
+            beneficiario: yo,
+            pagador: yo,
+            remesa,
+            mint,
+            boveda,
+            comercio: pdaComercio(wallet),
+            comercioToken: getAssociatedTokenAddressSync(mint, wallet),
+            recibo,
+            tokenProgram: TOKEN_PROGRAM_ID,
+            systemProgram: SystemProgram.programId,
+          })
+          .rpc();
+      } catch (e) {
+        traducirError(e);
+      }
+      return aRecibo(recibo, await program.account.recibo.fetch(recibo), firma);
+    },
+
+    async registerMerchant(nombre, categoria) {
+      return program.methods
+        .registerMerchant(nombre, BOLSILLOS.indexOf(categoria))
+        .accountsPartial({ wallet: yo, comercio: pdaComercio(yo), systemProgram: SystemProgram.programId })
+        .rpc();
+    },
+
+    setBolsillo: pendiente("M4: set_bolsillo"),
+    reclassify: pendiente("M4: reclassify"),
+    emergencyPay: pendiente("M5: emergency_pay"),
+    withdraw: pendiente("M5: withdraw"),
+  };
+}
