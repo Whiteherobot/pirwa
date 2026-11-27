@@ -1,0 +1,44 @@
+/* Tokens del diseño "encargo". Cada color tiene un rol fijo, nunca por módulo. */
+:root {
+  /* acción: botón principal, links, foco */
+  --accion: #1f3a93;
+  --accion-suave: #e6ebf8;
+  /* dinero: saldos, montos, barras de límite */
+  --dinero: #8a5300;
+  --dinero-suave: #fbefd8;
+  --dinero-barra: #f2b544;
+  --dinero-texto: #6b4100;
+  /* éxito: pago hecho, comercio aprobado */
+  --exito: #1e7a4c;
+  --exito-suave: #e2f2e8;
+  --exito-texto: #145c38;
+  /* rechazo: pago rechazado, límite superado, emergencia */
+  --rechazo: #b42330;
+  --rechazo-suave: #fbe7e7;
+  --rechazo-texto: #8e1b25;
+  /* pollar / billetera: Google, rampa, sin comisión */
+  --pollar: #5a3fcb;
+  --pollar-suave: #eeeafb;
+  /* tinta y papel */
+  --tinta: #17181c;
+  --texto-2: #5c5850;
+  --texto-3: #4f4b44;
+  --neutro-suave: #f0ece3;
+  --fondo: #f4f1ea;
+  --tarjeta: #ffffff;
+  --linea: #e3ded3;
+
+  /* tipografía */
+  --f-monto: "Archivo", system-ui, sans-serif;
+  --f-texto: "Instrument Sans", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* radios */
+  --r-s: 12px;
+  --r-m: 16px;
+  --r-l: 22px;
+
+  /* base: 16 px; las pantallas de la familia suben a 20 px en sus textos clave */
+  --base: 16px;
+  --base-familia: 20px;
+}

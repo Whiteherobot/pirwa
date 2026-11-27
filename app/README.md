@@ -38,9 +38,42 @@ const dejar = cliente.onRecibo((r) => console.log(r));    // panel del hijo, en 
 
 Anchor usa `Buffer` de Node. En Vite agrega `vite-plugin-node-polyfills` (o define `globalThis.Buffer` con el paquete `buffer`) antes de crear el cliente real.
 
-## Wallet de la mamá con Pollar
+## Billetera: Phantom, no Pollar (decisión A1, 27 nov)
 
-Cuando tengas la dirección de la wallet que crea Pollar al entrar con Google, pásala a Michi. Él corre `BENEFICIARIO=<dirección> yarn devnet:setup` y la remesa de la demo queda a nombre de esa wallet. Para darle USDC de prueba a cualquier wallet: `yarn devnet:usdc <dirección> <monto>`.
+**Firmamos con Phantom Connect (`@phantom/react-sdk`), no con la billetera de Google de Pollar.**
+
+- Pollar (`@pollar/core` 0.12): su billetera de Google en Solana solo hace `operation: "payment"` (transferencias). Llamar a un programa (`invoke_contract`) existe solo para Stellar. Su `signSolanaTransaction` firma transacciones arbitrarias, pero solo con una billetera externa conectada, nunca con la de Google. No puede firmar `pay`.
+- Phantom Connect: entra con Google o Apple (billetera embebida, sin claves que anotar) o con la extensión. Firma transacciones de nuestro programa y funciona en devnet. La comisión la paga la propia mamá (0,1 SOL que le da el setup); que la pague la app (`presignTransaction`) necesitaría un backend.
+- Pollar queda solo para rampa y retiro a banco, y está por confirmar: sus rampas documentadas son de Brasil, Bolivia y Argentina, no de Ecuador.
+
+**Wallet de la mamá para la demo:** la dirección de su Phantom se le pasa a Michi, que corre `BENEFICIARIO=<dirección> yarn devnet:setup`; la remesa de la demo queda a nombre de esa wallet. Para darle USDC de prueba a cualquier wallet: `yarn devnet:usdc <dirección> <monto>`.
+
+## Estructura de la app (A2)
+
+```bash
+cd app && npm install && npm run dev   # http://localhost:5173
+```
+
+- `VITE_USE_MOCK=false npm run dev` lee el programa real en devnet (usa `sdk/devnet.json`).
+- Rutas: `/` elegir rol · `/mama` · `/hijo` · `/comercio`. Abrir una ruta de rol entra con la cuenta de demo de ese rol.
+- `src/lib/sesion.tsx`: rol, billetera y `Cliente`. Las pantallas usan `useSesion()` y no saben si es mock o devnet. En mock hay un solo cliente para toda la app: lo que paga la mamá lo ve el hijo.
+- `src/wallet/`: `phantom.ts` (adaptador real), `billetera.ts` (mock y solo lectura).
+- `src/estilos/tokens.css`: colores, fuentes y radios del diseño. `src/ui/`: Botón, Tarjeta, Monto, Bolsillo, BarraLimite, Chip, Direccion, TabBar, Hoja.
+- QR de cobro (`src/lib/qr.ts`): formato Solana Pay `solana:<wallet del comercio>?amount=5.20`. Solo dirección + monto. La mamá lo lee con la cámara (jsQR) o con "Simular escaneo (demo)", y la app llama a `pay()`.
+- `src/lib/formato.ts`: `dinero(m)` → `$1.240,50`, `leerMonto("5,20")` → `5200000n`, `recortar(dir)`.
+- La app usa npm y fija `@solana/web3.js` 1.98.0 (igual que el workspace). Los paquetes que importa `../sdk` se resuelven desde `app/node_modules` (`resolve.dedupe` en Vite y `paths` en tsconfig).
+
+## Entrar en devnet (A4)
+
+Con `VITE_USE_MOCK=false` la mamá tiene que entrar con una billetera que firme (`/mama` sin billetera manda a `/mama/entrar`):
+
+- **Entrar con Google**: Phantom Connect, billetera embebida. Aparece solo con `VITE_PHANTOM_APP_ID` en `app/.env.local` (phantom.com/portal; origen `http://localhost:5173`, retorno `http://localhost:5173/volver`).
+- **Entrar con Phantom**: la extensión del navegador, en devnet.
+- **Usar billetera de prueba (devnet)**: una clave guardada en este navegador. Sirve para probar sin Phantom y de respaldo en la demo.
+
+Si la cuenta no es la `beneficiario` de `sdk/devnet.json`, la app muestra su dirección. Michi corre `BENEFICIARIO=<dirección> yarn devnet:setup`, que crea la remesa y le da 0,1 SOL para comisiones. El faucet por RPC de devnet está cerrado: la app no puede pedir SOL sola.
+
+Después de pagar, "Ver comprobante" abre la transacción en el explorador de devnet.
 
 ## Orden de trabajo
 

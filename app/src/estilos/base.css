@@ -1,0 +1,394 @@
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: var(--f-texto);
+  font-size: var(--base);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accion);
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accion);
+  outline-offset: 2px;
+}
+
+/* Marco de pantalla: móvil al centro, como en el diseño (390 px). */
+.pantalla {
+  min-height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--fondo);
+}
+.pantalla--ancha {
+  max-width: 1120px;
+}
+.pantalla__cuerpo {
+  flex: 1;
+  padding: 22px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pantalla__titulo {
+  margin: 0;
+  font-family: var(--f-monto);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1.15;
+}
+.texto-2 {
+  color: var(--texto-2);
+}
+
+/* Monto: Archivo 800, ancho 115 %, cifras tabulares */
+.monto {
+  font-family: var(--f-monto);
+  font-stretch: 115%;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.monto--xl {
+  font-size: 50px;
+  color: var(--dinero);
+}
+.monto--l {
+  font-size: 32px;
+}
+.monto--m {
+  font-size: 20px;
+}
+
+.direccion {
+  font-family: var(--f-mono);
+  font-size: 0.9em;
+}
+
+/* Tarjeta */
+.tarjeta {
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: var(--r-l);
+  padding: 18px;
+}
+
+/* Botones */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: var(--r-m);
+  border: 1.5px solid transparent;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  width: 100%;
+}
+.boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.boton--principal {
+  background: var(--accion);
+  color: #fff;
+}
+.boton--familia {
+  min-height: 64px;
+  font-size: 20px;
+  border-radius: 18px;
+  background: var(--accion);
+  color: #fff;
+}
+.boton--pago {
+  min-height: 72px;
+  font-size: 23px;
+  border-radius: 20px;
+  background: var(--tinta);
+  color: #fff;
+}
+.boton--pollar {
+  background: var(--pollar);
+  color: #fff;
+}
+.boton--secundario {
+  background: var(--tarjeta);
+  border-color: var(--linea);
+  color: var(--tinta);
+}
+.boton--peligro {
+  background: var(--rechazo);
+  color: #fff;
+}
+
+/* Chip de estado */
+.chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.chip--exito {
+  background: var(--exito-suave);
+  color: var(--exito-texto);
+}
+.chip--rechazo {
+  background: var(--rechazo-suave);
+  color: var(--rechazo-texto);
+}
+.chip--dinero {
+  background: var(--dinero-suave);
+  color: var(--dinero-texto);
+}
+.chip--pollar {
+  background: var(--pollar-suave);
+  color: var(--pollar);
+}
+.chip--neutro {
+  background: var(--neutro-suave);
+  color: var(--texto-3);
+}
+
+/* Bolsillo (casilla de color en el inicio de la mamá) */
+.bolsillos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+.bolsillo {
+  border-radius: var(--r-s);
+  padding: 10px;
+}
+.bolsillo__nombre {
+  font-weight: 600;
+}
+.bolsillo__monto {
+  font-size: 20px;
+  font-weight: 700;
+}
+.bolsillo--salud {
+  background: var(--exito-suave);
+  color: var(--exito-texto);
+}
+.bolsillo--escuela {
+  background: var(--accion-suave);
+  color: var(--accion);
+}
+.bolsillo--comida {
+  background: var(--neutro-suave);
+  color: var(--texto-3);
+}
+.bolsillo--libre {
+  background: var(--dinero-suave);
+  color: var(--dinero-texto);
+}
+.bolsillo--emergencia {
+  background: var(--rechazo-suave);
+  color: var(--rechazo-texto);
+  grid-column: span 2;
+}
+.bolsillo .bolsillo__monto {
+  color: var(--tinta);
+}
+
+/* Barra de límite */
+.barra {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--neutro-suave);
+  overflow: hidden;
+}
+.barra__relleno {
+  height: 100%;
+  background: var(--dinero-barra);
+  border-radius: inherit;
+}
+.barra--pasada .barra__relleno {
+  background: var(--rechazo);
+}
+
+/* Barra de pestañas inferior */
+.tabbar {
+  position: sticky;
+  bottom: 0;
+  height: 76px;
+  background: var(--tarjeta);
+  border-top: 1px solid var(--linea);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  font-size: 15px;
+  font-weight: 700;
+}
+.tabbar a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--texto-2);
+  text-decoration: none;
+}
+.tabbar a.active {
+  color: var(--accion);
+}
+
+/* Hoja que sube desde abajo */
+.hoja__fondo {
+  position: fixed;
+  inset: 0;
+  background: rgb(23 24 28 / 0.4);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 10;
+}
+.hoja {
+  width: 100%;
+  max-width: 430px;
+  background: var(--tarjeta);
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  padding: 12px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: subir 0.2s ease-out;
+}
+.hoja__asa {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--linea);
+  align-self: center;
+}
+@keyframes subir {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.aviso-error {
+  background: var(--rechazo-suave);
+  color: var(--rechazo-texto);
+  border-radius: var(--r-m);
+  padding: 12px 14px;
+  font-weight: 600;
+}
+
+/* --- A3: pago de la mamá --- */
+.monto--xxl {
+  font-size: 76px;
+  letter-spacing: -0.03em;
+}
+.boton--confirmar {
+  min-height: 80px;
+  font-size: 28px;
+  border-radius: 22px;
+  background: var(--exito);
+  color: #fff;
+}
+.boton--borde {
+  min-height: 60px;
+  font-size: 20px;
+  border-radius: 18px;
+  background: transparent;
+  border: 2px solid var(--tinta);
+  color: var(--tinta);
+}
+.boton--grande {
+  min-height: 84px;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 18px;
+  border-radius: 18px;
+}
+.texto-familia {
+  font-size: var(--base-familia);
+  line-height: 1.4;
+}
+.pantalla--oscura {
+  background: var(--tinta);
+  color: var(--fondo);
+}
+.pantalla--exito {
+  background: var(--exito-suave);
+}
+.pantalla--rechazo {
+  background: var(--rechazo-suave);
+}
+.visor {
+  width: min(280px, 80vw);
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 28px;
+  background: #2a2c33;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  color: #b8b2a6;
+  text-align: center;
+}
+.visor video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.visor__esquina {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border: 0 solid var(--dinero-barra);
+  z-index: 1;
+}
+.visor__esquina:nth-of-type(1) { top: 0; left: 0; border-top-width: 6px; border-left-width: 6px; border-radius: 28px 0 0 0; }
+.visor__esquina:nth-of-type(2) { top: 0; right: 0; border-top-width: 6px; border-right-width: 6px; border-radius: 0 28px 0 0; }
+.visor__esquina:nth-of-type(3) { bottom: 0; left: 0; border-bottom-width: 6px; border-left-width: 6px; border-radius: 0 0 0 28px; }
+.visor__esquina:nth-of-type(4) { bottom: 0; right: 0; border-bottom-width: 6px; border-right-width: 6px; border-radius: 0 0 28px 0; }
+.fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.circulo-ok {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--exito);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
