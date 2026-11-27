@@ -73,6 +73,8 @@ function traducirError(e: unknown): never {
     throw new ErrorRemesa("suma_no_cuadra", "La suma de los bolsillos no es igual al pago.");
   if (/ReciboYaRepartido/.test(txt))
     throw new ErrorRemesa("recibo_ya_repartido", "Este pago ya fue repartido.");
+  if (/EmergenciaSoloSalud/.test(txt))
+    throw new ErrorRemesa("emergencia_solo_salud", "La emergencia solo sirve para salud.");
   throw e;
 }
 
@@ -109,10 +111,6 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
       facturaHash: /^0+$/.test(hash) ? undefined : hash,
       firma,
     };
-  };
-
-  const pendiente = (tarea: string) => async (): Promise<never> => {
-    throw new Error(`Todavía no está en el programa (${tarea}). Usa el mock para esta pantalla.`);
   };
 
   return {
@@ -240,7 +238,49 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
       }
     },
 
-    emergencyPay: pendiente("M5: emergency_pay"),
-    withdraw: pendiente("M5: withdraw"),
+    async emergencyPay(comercio, monto) {
+      const wallet = new PublicKey(comercio);
+      const n = aBigint((await program.account.remesa.fetch(remesa)).numRecibos);
+      const recibo = pdaRecibo(remesa, n);
+      let firma: string;
+      try {
+        firma = await program.methods
+          .emergencyPay(aBN(monto))
+          .accountsPartial({
+            beneficiario: yo,
+            pagador: yo,
+            remesa,
+            mint,
+            boveda,
+            comercio: pdaComercio(wallet),
+            comercioToken: getAssociatedTokenAddressSync(mint, wallet),
+            recibo,
+            tokenProgram: TOKEN_PROGRAM_ID,
+            systemProgram: SystemProgram.programId,
+          })
+          .rpc();
+      } catch (e) {
+        traducirError(e);
+      }
+      return aRecibo(recibo, await program.account.recibo.fetch(recibo), firma);
+    },
+
+    async withdraw(monto) {
+      try {
+        return await program.methods
+          .withdraw(aBN(monto))
+          .accountsPartial({
+            hijo: yo,
+            remesa,
+            mint,
+            boveda,
+            destino: getAssociatedTokenAddressSync(mint, yo),
+            tokenProgram: TOKEN_PROGRAM_ID,
+          })
+          .rpc();
+      } catch (e) {
+        traducirError(e);
+      }
+    },
   };
 }

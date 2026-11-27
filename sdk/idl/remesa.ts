@@ -14,6 +14,139 @@ export type Remesa = {
   },
   "instructions": [
     {
+      "name": "emergencyPay",
+      "discriminator": [
+        46,
+        129,
+        173,
+        255,
+        226,
+        138,
+        69,
+        29
+      ],
+      "accounts": [
+        {
+          "name": "beneficiario",
+          "signer": true,
+          "relations": [
+            "remesa"
+          ]
+        },
+        {
+          "name": "pagador",
+          "docs": [
+            "Paga el arriendo del recibo. Puede ser la misma mamá o quien patrocine las comisiones."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "remesa",
+          "writable": true
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "remesa"
+          ]
+        },
+        {
+          "name": "boveda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  118,
+                  101,
+                  100,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "remesa"
+              }
+            ]
+          }
+        },
+        {
+          "name": "comercio",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  109,
+                  101,
+                  114,
+                  99,
+                  105,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "comercio.wallet",
+                "account": "comercio"
+              }
+            ]
+          }
+        },
+        {
+          "name": "comercioToken",
+          "writable": true
+        },
+        {
+          "name": "recibo",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  99,
+                  105,
+                  98,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "remesa"
+              },
+              {
+                "kind": "account",
+                "path": "remesa.numRecibos",
+                "account": "remesa"
+              }
+            ]
+          }
+        },
+        {
+          "name": "tokenProgram"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "monto",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "fund",
       "discriminator": [
         218,
@@ -482,6 +615,73 @@ export type Remesa = {
           "type": "u64"
         }
       ]
+    },
+    {
+      "name": "withdraw",
+      "discriminator": [
+        183,
+        18,
+        70,
+        156,
+        148,
+        109,
+        161,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "hijo",
+          "signer": true,
+          "relations": [
+            "remesa"
+          ]
+        },
+        {
+          "name": "remesa"
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "remesa"
+          ]
+        },
+        {
+          "name": "boveda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  118,
+                  101,
+                  100,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "remesa"
+              }
+            ]
+          }
+        },
+        {
+          "name": "destino",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram"
+        }
+      ],
+      "args": [
+        {
+          "name": "monto",
+          "type": "u64"
+        }
+      ]
     }
   ],
   "accounts": [
@@ -570,6 +770,11 @@ export type Remesa = {
       "code": 6008,
       "name": "reciboYaRepartido",
       "msg": "Este pago ya fue repartido"
+    },
+    {
+      "code": 6009,
+      "name": "emergenciaSoloSalud",
+      "msg": "La emergencia solo sirve para salud"
     }
   ],
   "types": [
