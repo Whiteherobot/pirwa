@@ -16,4 +16,8 @@ pub enum ErrorCode {
     EmergenciaInvalida,
     #[msg("Desbordamiento aritmético")]
     Desbordamiento,
+    #[msg("La suma de los bolsillos no es igual al pago")]
+    SumaNoCuadra,
+    #[msg("Este pago ya fue repartido")]
+    ReciboYaRepartido,
 }
