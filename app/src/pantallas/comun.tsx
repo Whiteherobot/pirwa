@@ -6,7 +6,13 @@ import { PROGRAM_ID } from "@sdk";
 import { USAR_MOCK, useSesion, type Rol } from "../lib/sesion";
 import { useCarga } from "../lib/useCarga";
 import { recortar } from "../lib/formato";
-import { Iconos, Pantalla, TabBar, type Pestana } from "../ui";
+import { Chip, Iconos, Pantalla, TabBar, type Pestana } from "../ui";
+
+/** En devnet la plata es USDC de prueba: se dice igual en todas las pantallas de dinero. */
+export const ETIQUETA_RED = "USDC de prueba (devnet)";
+export function ChipRed() {
+  return USAR_MOCK ? null : <Chip tipo="dinero">{ETIQUETA_RED}</Chip>;
+}
 
 /** Protege las rutas de un rol. Abrir /mama, /hijo o /comercio directo entra con
  *  la cuenta de demo de ese rol (útil para probar y grabar el video). */

@@ -8,6 +8,7 @@ import { dinero, leerMonto, recortar } from "../../lib/formato";
 import { AvisoError, BarraLimite, Boton, Direccion, Monto, NOMBRE_BOLSILLO, Tarjeta, Volver } from "../../ui";
 import { mensajeDeFallo } from "../mama/Confirmar";
 import { CodigoQR, PideBilletera } from "./comun";
+import { ChipRed } from "../comun";
 
 const aError = (e: unknown) => (e instanceof ErrorRemesa ? e : new Error(mensajeDeFallo(e)));
 
@@ -69,6 +70,7 @@ export function Recargar() {
     <>
       <Volver a="/hijo" />
       <h1 className="pantalla__titulo">Recargar</h1>
+      <ChipRed />
       <div className="pestanas" role="tablist">
         <button role="tab" aria-selected={via === "billetera"} onClick={() => setVia("billetera")}>
           Billetera
@@ -242,6 +244,7 @@ export function Retirar() {
     <>
       <Volver a="/hijo" />
       <h1 className="pantalla__titulo">Retirar saldo</h1>
+      <ChipRed />
       <p className="texto-2" style={{ margin: 0 }}>
         Saca la plata que Rosa no ha usado. Vuelve a tu billetera y deja de estar disponible para ella. La reserva de emergencia no se retira.
       </p>

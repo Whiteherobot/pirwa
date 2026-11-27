@@ -12,6 +12,7 @@ import { USAR_MOCK, useSesion } from "../../lib/sesion";
 import { deHoy, registrarRetiroDemo, useCobros } from "../../lib/useCobros";
 import { AvisoError, Boton, Chip, Iconos, Monto, Pantalla, Tarjeta } from "../../ui";
 import { CodigoQR } from "../hijo/comun";
+import { ChipRed, ETIQUETA_RED } from "../comun";
 
 const hora = (s: number) => new Intl.DateTimeFormat("es-EC", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(s * 1000));
 
@@ -203,6 +204,7 @@ export function RetirarBanco() {
     <>
       <div className="fila">
         <h1 className="pantalla__titulo">Retirar a banco</h1>
+        <ChipRed />
         <Chip>demo</Chip>
       </div>
       <AvisoError error={error} />
@@ -239,7 +241,8 @@ export function RetirarBanco() {
         </div>
       </Tarjeta>
       <p className="texto-2" style={{ margin: 0 }}>
-        Simulado: el paso de USDC a dólares en banco ecuatoriano todavía no está conectado. Los cobros sí son reales en la red.
+        Simulado: el paso de USDC a dólares en banco ecuatoriano todavía no está conectado.{" "}
+        {USAR_MOCK ? "Los cobros sí son reales en la red." : `Los cobros sí son reales en la red, en ${ETIQUETA_RED}.`}
       </p>
       {cobros && (
         <Tarjeta>
