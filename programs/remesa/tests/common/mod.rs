@@ -219,3 +219,54 @@ pub fn pago_en_coral(e: &mut Escenario, monto: u64) -> Pubkey {
     let ct = e.coral_token;
     pagar(e, &mama, coral.pubkey(), ct, monto).unwrap()
 }
+
+/// Registra una farmacia (salud) con su cuenta de USDC. Devuelve (wallet, cuenta de token).
+pub fn farmacia(e: &mut Escenario) -> (Keypair, Pubkey) {
+    let f = Keypair::new();
+    e.svm.airdrop(&f.pubkey(), 1_000_000_000).unwrap();
+    let token = crear_cuenta_token(&mut e.svm, e.mint, f.pubkey(), 0);
+    registrar_comercio(e, &f, "Farmacia Don Bosco", 0);
+    (f, token)
+}
+
+pub fn pagar_emergencia(e: &mut Escenario, comercio_wallet: Pubkey, comercio_token: Pubkey, monto: u64) -> Result<Pubkey, String> {
+    let mama = e.mama.insecure_clone();
+    let (comercio, _) = Pubkey::find_program_address(&[remesa::COMERCIO_SEED, comercio_wallet.as_ref()], &remesa::id());
+    let n = leer::<remesa::state::Remesa>(&e.svm, e.remesa).num_recibos;
+    let (recibo, _) = Pubkey::find_program_address(&[remesa::RECIBO_SEED, e.remesa.as_ref(), &n.to_le_bytes()], &remesa::id());
+    let ix = Instruction::new_with_bytes(
+        remesa::id(),
+        &remesa::instruction::EmergencyPay { monto }.data(),
+        remesa::accounts::Pay {
+            beneficiario: mama.pubkey(),
+            pagador: mama.pubkey(),
+            remesa: e.remesa,
+            mint: e.mint,
+            boveda: e.boveda,
+            comercio,
+            comercio_token,
+            recibo,
+            token_program: TOKEN_PROGRAM,
+            system_program: system_program::ID,
+        }
+        .to_account_metas(None),
+    );
+    enviar(&mut e.svm, ix, &[&mama]).map(|_| recibo)
+}
+
+pub fn retirar(e: &mut Escenario, firmante: &Keypair, destino: Pubkey, monto: u64) -> Result<(), String> {
+    let ix = Instruction::new_with_bytes(
+        remesa::id(),
+        &remesa::instruction::Withdraw { monto }.data(),
+        remesa::accounts::Withdraw {
+            hijo: firmante.pubkey(),
+            remesa: e.remesa,
+            mint: e.mint,
+            boveda: e.boveda,
+            destino,
+            token_program: TOKEN_PROGRAM,
+        }
+        .to_account_metas(None),
+    );
+    enviar(&mut e.svm, ix, &[firmante])
+}
