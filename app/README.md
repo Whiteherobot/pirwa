@@ -29,6 +29,8 @@ const dejar = cliente.onRecibo((r) => console.log("nuevo recibo", r)); // panel 
 - Pollar (`@pollar/core` 0.12): su billetera de Google en Solana solo hace `operation: "payment"` (transferencias). Llamar a un programa (`invoke_contract`) existe solo para Stellar. Su `signSolanaTransaction` firma transacciones arbitrarias, pero solo con una billetera externa conectada, nunca con la de Google. No puede firmar `pay`.
 - Phantom Connect: entra con Google o Apple (billetera embebida, sin claves que anotar) o con la extensión. Firma transacciones arbitrarias de Solana, funciona en devnet y permite que la app pague la comisión (`presignTransaction`, que requiere un backend).
 - Requisito: crear la app en phantom.com/portal para obtener el `appId` y registrar `http://localhost:5173` como origen y URL de retorno.
+- Prueba (A1): `npm install && npm run dev` → http://localhost:5173. Conecta la extensión de Phantom en devnet, pide SOL de prueba y firma un memo con `Billetera.signTransaction`. Con `VITE_PHANTOM_APP_ID` en `app/.env.local` se habilita "Entrar con Google".
+- `@solana/web3.js` fijado en 1.99: es la que usan Phantom y Anchor; la 3.x rompe la firma.
 - Pollar queda solo para rampa y retiro a banco, y está por confirmar: sus rampas documentadas son de Brasil, Bolivia y Argentina, no de Ecuador.
 
 ## Orden de trabajo
