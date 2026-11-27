@@ -1,17 +1,20 @@
 // Piezas compartidas por las tres partes de la app.
 
 import { useEffect } from "react";
-import { Outlet } from "react-router";
-import { useSesion, type Rol } from "../lib/sesion";
+import { Navigate, Outlet } from "react-router";
+import { USAR_MOCK, useSesion, type Rol } from "../lib/sesion";
 import { Pantalla, TabBar, type Pestana } from "../ui";
 
 /** Protege las rutas de un rol. Abrir /mama, /hijo o /comercio directo entra con
  *  la cuenta de demo de ese rol (útil para probar y grabar el video). */
 export function GuardiaRol({ rol }: { rol: Rol }) {
-  const { rol: actual, entrar } = useSesion();
+  const { rol: actual, billetera, entrar } = useSesion();
+  // En devnet la mamá firma pagos: sin billetera la mandamos a entrar.
+  const debeEntrar = !USAR_MOCK && rol === "mama" && (actual !== rol || !billetera);
   useEffect(() => {
-    if (actual !== rol) entrar(rol);
-  }, [actual, rol, entrar]);
+    if (!debeEntrar && actual !== rol) entrar(rol);
+  }, [debeEntrar, actual, rol, entrar]);
+  if (debeEntrar) return <Navigate to={`/${rol}/entrar`} replace />;
   if (actual !== rol) return null;
   return <Outlet />;
 }

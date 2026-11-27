@@ -1,5 +1,7 @@
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { SesionProvider } from "./lib/sesion";
+import { ProveedorPhantom, RUTA_VUELTA } from "./wallet/phantom";
+import Volver from "./pantallas/Volver";
 import { Iconos } from "./ui";
 import { ConPestanas, GuardiaRol, Pendiente } from "./pantallas/comun";
 import ElegirRol from "./pantallas/ElegirRol";
@@ -13,6 +15,7 @@ import PanelHijo from "./pantallas/hijo/Panel";
 
 const router = createBrowserRouter([
   { path: "/", element: <ElegirRol /> },
+  { path: RUTA_VUELTA, element: <Volver /> },
   { path: "/mama/entrar", element: <EntrarMama /> },
   {
     path: "/mama",
@@ -92,8 +95,10 @@ const router = createBrowserRouter([
 
 export default function App() {
   return (
-    <SesionProvider>
-      <RouterProvider router={router} />
-    </SesionProvider>
+    <ProveedorPhantom>
+      <SesionProvider>
+        <RouterProvider router={router} />
+      </SesionProvider>
+    </ProveedorPhantom>
   );
 }

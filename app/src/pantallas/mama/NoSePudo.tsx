@@ -8,7 +8,7 @@ import { useSesion } from "../../lib/sesion";
 import { useCarga } from "../../lib/useCarga";
 import { dinero } from "../../lib/formato";
 import { AvisoError, Boton, Pantalla } from "../../ui";
-import type { ResultadoPago } from "./Confirmar";
+import { mensajeDeFallo, type ResultadoPago } from "./Confirmar";
 
 export default function NoSePudo() {
   const { cliente } = useSesion();
@@ -29,14 +29,21 @@ export default function NoSePudo() {
     setPagando(true);
     setError(null);
     try {
-      await cliente.emergencyPay(r.comercio, monto);
+      const recibo = await cliente.emergencyPay(r.comercio, monto);
       const despues = await cliente.getRemesa();
       ir("/mama/pagado", {
         replace: true,
-        state: { ...r, emergencia: true, quedan: despues.total.toString(), codigo: undefined, mensaje: undefined } satisfies ResultadoPago,
+        state: {
+          ...r,
+          emergencia: true,
+          firma: recibo.firma,
+          quedan: despues.total.toString(),
+          codigo: undefined,
+          mensaje: undefined,
+        } satisfies ResultadoPago,
       });
     } catch (e) {
-      setError(e instanceof ErrorRemesa || e instanceof Error ? e : new Error(String(e)));
+      setError(e instanceof ErrorRemesa ? e : new Error(mensajeDeFallo(e)));
       setPagando(false);
     }
   };

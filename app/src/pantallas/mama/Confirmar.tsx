@@ -17,8 +17,19 @@ export interface ResultadoPago {
   monto: string;
   quedan?: string;
   emergencia?: boolean;
+  firma?: string;
   codigo?: string;
   mensaje?: string;
+}
+
+/** Errores que no vienen del programa (billetera, red, SOL para la comisión). */
+export function mensajeDeFallo(e: unknown): string {
+  const m = e instanceof Error ? e.message : String(e);
+  if (/reject|cancel|denied/i.test(m)) return "Canceló el pago. No se le cobró nada.";
+  if (/insufficient (funds|lamports)|no record of a prior credit/i.test(m))
+    return "Falta saldo para la comisión de la red. Avísele a Diego. No se le cobró nada.";
+  if (/Primero entre/i.test(m)) return m;
+  return "No se pudo enviar el pago. Revise su conexión e intente de nuevo.";
 }
 
 export default function Confirmar() {
@@ -57,14 +68,18 @@ export default function Confirmar() {
     setPagando(true);
     setError(null);
     try {
-      await cliente.pay(comercio, monto);
+      const recibo = await cliente.pay(comercio, monto);
       const remesa = await cliente.getRemesa();
-      ir("/mama/pagado", { replace: true, state: { ...base, quedan: remesa.total.toString() } satisfies ResultadoPago });
+      ir("/mama/pagado", {
+        replace: true,
+        state: { ...base, quedan: remesa.total.toString(), firma: recibo.firma } satisfies ResultadoPago,
+      });
     } catch (e) {
       if (e instanceof ErrorRemesa) {
         ir("/mama/no-se-pudo", { replace: true, state: { ...base, codigo: e.codigo, mensaje: e.message } satisfies ResultadoPago });
       } else {
-        setError(e instanceof Error ? e : new Error(String(e)));
+        console.error("pay falló", e);
+        setError(new Error(mensajeDeFallo(e)));
         setPagando(false);
       }
     }

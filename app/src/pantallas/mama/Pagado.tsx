@@ -1,7 +1,8 @@
 // Mamá · Pago hecho. Pantalla verde para mostrarle al cajero.
 
 import { Navigate, useLocation, useNavigate } from "react-router";
-import { dinero } from "../../lib/formato";
+import { dinero, recortar } from "../../lib/formato";
+import { USAR_MOCK } from "../../lib/sesion";
 import { Boton, Iconos, Pantalla } from "../../ui";
 import type { ResultadoPago } from "./Confirmar";
 
@@ -31,6 +32,16 @@ export default function Pagado() {
           <br />
           Diego ya recibió el recibo.
         </div>
+        {r.firma && !USAR_MOCK && (
+          <a
+            href={`https://explorer.solana.com/tx/${r.firma}?cluster=devnet`}
+            target="_blank"
+            rel="noreferrer"
+            style={{ fontSize: 16, color: "var(--exito-texto)" }}
+          >
+            Ver comprobante · <span className="direccion">{recortar(r.firma)}</span>
+          </a>
+        )}
       </div>
       {r.quedan && (
         <div className="fila" style={{ background: "#fff", borderRadius: 18, padding: "16px 18px", fontSize: 19 }}>
