@@ -54,7 +54,21 @@ try {
   console.log("Segundo reparto rechazado:", e.codigo);
 }
 
+// Emergencia de salud: sale de la reserva, no de los bolsillos
+const farmacia = devnet.comercios.find((c: { categoria: string }) => c.categoria === "salud");
+const emergencia = await cliente.emergencyPay(farmacia.wallet, usd(10));
+console.log("Emergencia en", farmacia.nombre, ":", aDolares(emergencia.monto), "USDC · emergencia =", emergencia.emergencia);
+try {
+  await cliente.emergencyPay(coral.wallet, usd(1));
+  console.log("ERROR: emergencia en Coral");
+  process.exit(1);
+} catch (e) {
+  if (!(e instanceof ErrorRemesa)) throw e;
+  console.log("Emergencia en Coral rechazada:", e.codigo);
+}
+
 const despues = await cliente.getRemesa();
+console.log("Reserva de emergencia:", aDolares(despues.emergencia), "USDC");
 for (const [b, v] of Object.entries(despues.bolsillos))
   console.log(`  ${b}: gastado ${aDolares(v.gastado)} de ${aDolares(v.limite)}`);
 console.log("Total después:", aDolares(despues.total), "USDC");
