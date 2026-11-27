@@ -98,6 +98,21 @@ Después de pagar, "Ver comprobante" abre la transacción en el explorador de de
 - El sdk no tiene lecturas para el comercio, así que la app las arma sin tocarlo (`lib/useCobros.ts`): los cobros son los recibos de la remesa a esa dirección, y el saldo es la cuenta USDC del comercio en devnet (`devnet.json → comercios[].token`) o la suma de cobros en mock. Solo ve los pagos de esta remesa.
 - En mock, "Simular pago recibido (demo)" hace de Rosa pagando ese QR. En devnet se espera el pago real: con la mamá en otro navegador o celular escaneando el QR, la pantalla cambia sola.
 
+## Ajustes del jurado (27 nov)
+
+- **Saldo de la mamá:** en todas las pantallas es "para usar" = total − emergencia, lo mismo que revisa el programa. Si un pago no alcanza, Confirmar lo avisa antes y no muestra el botón de pagar. Si es de salud y la reserva cubre el monto, ofrece pagar con emergencia.
+- **Emergencia 24 h** (`/mama/emergencia`): elige la farmacia y el monto, y llama a `emergencyPay`. Se ocultaron Efectivo, Pedir a Diego y Ayuda.
+- **Salir** en todas las pantallas con pestañas, que lleva a elegir rol. Ahí, solo en mock, está **Reiniciar demo** (`reiniciarMock()`).
+- **Rechazo** con el mismo estilo que Pagado: X roja, monto, nombre o "Tienda no registrada" y qué hacer.
+- **Mamá:** letra de 18 px como mínimo y montos grandes que no se cortan a 390 px. La comisión dice "menos de un centavo".
+- **Repartir** arranca en 0, con el botón "Todo para {bolsillo}" y el atajo "¿Fue todo para…? Sí" en Mis pagos.
+- **Hijo:**
+  - En escritorio solo se ven las pestañas de arriba.
+  - El detalle del recibo ya no muestra el saldo actual.
+  - En devnet, "Solo mirar" oculta Recargar y Retirar.
+- **Comercio:** arriba se ve "En su cuenta".
+- **Mismo logo, botón de Google y "Volver" en todas las partes.**
+
 ## Orden de trabajo
 
 A1 Pollar login de prueba · A2 esqueleto · A3 pantallas de la mamá · A4 login real en devnet · A5 Mis pagos y repartir · A6 hijo · A7 comercio.
