@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { BOLSILLOS } from "@sdk";
-import { useSesion } from "../../lib/sesion";
+import { USAR_MOCK, useSesion } from "../../lib/sesion";
 import { useRemesaEnVivo } from "../../lib/useRemesaEnVivo";
 import { dinero } from "../../lib/formato";
 import { AvisoError, BarraLimite, Boton, Direccion, Monto, NOMBRE_BOLSILLO, Tarjeta } from "../../ui";
@@ -33,6 +33,7 @@ export default function PanelHijo() {
             Cuenca · Diego {billetera && <Direccion valor={billetera.publicKey} />}
           </span>
         </div>
+        {(USAR_MOCK || billetera) && (
         <div className="acciones">
           <Boton variante="secundario" onClick={() => ir("/hijo/retirar")}>
             Retirar
@@ -41,7 +42,13 @@ export default function PanelHijo() {
             Recargar
           </Boton>
         </div>
+        )}
       </div>
+      {!USAR_MOCK && !billetera && (
+        <div className="cuadra cuadra--no">
+          Estás mirando sin firmar. Para recargar o retirar, <Link to="/hijo/entrar">entra con tu billetera</Link>.
+        </div>
+      )}
 
       <AvisoError error={error} />
 

@@ -1,12 +1,12 @@
 // Hijo · Recibos: la lista completa (pestaña de abajo) y el detalle de cada uno.
 
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { BOLSILLOS } from "@sdk";
 import { useSesion, USAR_MOCK } from "../../lib/sesion";
 import { useRemesaEnVivo } from "../../lib/useRemesaEnVivo";
 import { useComercios } from "../../lib/useComercios";
 import { dinero, recortar } from "../../lib/formato";
-import { AvisoError, Chip, Monto, NOMBRE_BOLSILLO, Tarjeta } from "../../ui";
+import { AvisoError, Chip, Monto, NOMBRE_BOLSILLO, Tarjeta, Volver } from "../../ui";
 import { ListaRecibos } from "./comun";
 
 const fechaLarga = new Intl.DateTimeFormat("es-EC", { weekday: "long", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
@@ -29,14 +29,14 @@ export function RecibosHijo() {
 export function DetalleRecibo() {
   const { cliente } = useSesion();
   const { id = "" } = useParams();
-  const { remesa, recibos, error } = useRemesaEnVivo(cliente);
+  const { recibos, error } = useRemesaEnVivo(cliente);
   const r = recibos?.find((x) => x.id === id);
   const comercio = useComercios(cliente, r ? [r.comercio] : []);
   const n = recibos && r ? recibos.length - recibos.indexOf(r) : 0;
 
   return (
     <>
-      <Link to="/hijo/recibos">← Recibos</Link>
+      <Volver a="/hijo/recibos" texto="Recibos" />
       <AvisoError error={error} />
       {recibos && !r && <p className="texto-2">No encontramos ese recibo.</p>}
       {r && (
@@ -72,12 +72,6 @@ export function DetalleRecibo() {
                 <span className="direccion" title={r.facturaHash}>
                   foto guardada · {recortar(r.facturaHash, 6)}
                 </span>
-              </div>
-            )}
-            {remesa && (
-              <div className="dato">
-                <span className="texto-2">Saldo en la bóveda</span>
-                <b>{dinero(remesa.total)}</b>
               </div>
             )}
             <div className="dato">

@@ -3,7 +3,7 @@
 // La familia ve palabras, nunca "USDC", "wallet" ni "firma".
 
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import type { Bolsillo as TipoBolsillo, EstadoBolsillo } from "@sdk";
 import { dinero, recortar } from "../lib/formato";
 
@@ -164,6 +164,12 @@ export const Iconos = {
     </>,
   ),
   pedir: icono(<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12zM12 8v6M9 11h6" />),
+  salir: icono(<path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10" />),
+  cerrar: (
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+      <path d="M7 7l10 10M17 7L7 17" />
+    </svg>
+  ),
   ok: (
     <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -171,3 +177,38 @@ export const Iconos = {
   ),
   banco: icono(<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18" />),
 };
+
+/** Logo: cuadro azul con la flecha del encargo y el nombre. */
+export function Logo({ tam = 30 }: { tam?: number }) {
+  return (
+    <div className="logo">
+      <span className="logo__cuadro" style={{ width: tam, height: tam }}>
+        <svg width={tam * 0.54} height={tam * 0.54} viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 12h12M12 6l6 6-6 6" />
+        </svg>
+      </span>
+      <span className="logo__nombre">encargo</span>
+    </div>
+  );
+}
+
+/** Mismo botón de Google para la mamá y el hijo. */
+export function BotonGoogle({ texto = "Entrar con Google", ...props }: { texto?: string; onClick: () => void; disabled?: boolean }) {
+  return (
+    <Boton variante="pollar" style={{ minHeight: 64, fontSize: 20, borderRadius: 18 }} {...props}>
+      <span className="boton-google__g">G</span>
+      {texto}
+    </Boton>
+  );
+}
+
+/** Botón "Volver" igual en todas las pantallas (mamá, hijo y comercio). */
+export function Volver({ a, texto = "Volver" }: { a: string; texto?: string }) {
+  const ir = useNavigate();
+  return (
+    <button type="button" className="salir" style={{ alignSelf: "flex-start", color: "var(--accion)" }} onClick={() => ir(a)}>
+      {Iconos.volver}
+      {texto}
+    </button>
+  );
+}

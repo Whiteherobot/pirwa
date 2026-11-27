@@ -74,7 +74,7 @@ export default function MisPagos() {
                     {dinero(r.monto)}
                   </b>
                 </div>
-                <div className="texto-2">
+                <div className="texto-2 texto-mama">
                   {cuando(r.fecha)} · {dias > 0 ? `le quedan ${dias} ${dias === 1 ? "día" : "días"}` : "si no reparte, sale de Libre"}
                 </div>
                 {cat && cat !== "libre" ? (
@@ -102,10 +102,10 @@ export default function MisPagos() {
           {hechos.length === 0 && <p className="texto-2" style={{ margin: 0 }}>Todavía no hay pagos repartidos.</p>}
           {hechos.map((r) => (
             <div key={r.id} className="pago-hecho">
-              <span>
+              <span style={{ fontSize: 18 }}>
                 {nombre(r)}
                 <br />
-                <span style={{ fontWeight: 600, fontSize: 15 }}>
+                <span style={{ fontWeight: 600, fontSize: 18 }}>
                   {r.emergencia ? (
                     <span className="color-emergencia">Emergencia</span>
                   ) : (
@@ -119,7 +119,7 @@ export default function MisPagos() {
                       .reduce<ReactNode[]>((acc, el, i) => (i ? [...acc, " · ", el] : [el]), [])
                   )}
                 </span>
-                {r.facturaHash && <span className="texto-2" style={{ fontSize: 14 }}> · con factura</span>}
+                {r.facturaHash && <span className="texto-2" style={{ fontSize: 18 }}> · con factura</span>}
               </span>
               <b className="monto" style={{ fontSize: 20 }}>
                 {dinero(r.monto)}

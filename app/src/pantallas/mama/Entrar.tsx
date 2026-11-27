@@ -11,30 +11,7 @@ import { USAR_MOCK, useSesion } from "../../lib/sesion";
 import { useCarga } from "../../lib/useCarga";
 import { HAY_GOOGLE, useConectarPhantom } from "../../wallet/phantom";
 import { crearBilleteraPrueba } from "../../wallet/prueba";
-import { AvisoError, Boton, Monto, Pantalla } from "../../ui";
-
-function BotonGoogle(props: { onClick: () => void; disabled?: boolean }) {
-  return (
-    <Boton variante="pollar" style={{ minHeight: 68, fontSize: 21, borderRadius: 18 }} {...props}>
-      <span
-        style={{
-          width: 34,
-          height: 34,
-          borderRadius: "50%",
-          background: "#fff",
-          color: "var(--pollar)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontWeight: 800,
-        }}
-      >
-        G
-      </span>
-      Entrar con Google
-    </Boton>
-  );
-}
+import { AvisoError, Boton, BotonGoogle, Logo, Monto, Pantalla } from "../../ui";
 
 export default function EntrarMama() {
   const { cliente, entrar } = useSesion();
@@ -84,12 +61,7 @@ export default function EntrarMama() {
 
   return (
     <Pantalla>
-      <div className="fila" style={{ justifyContent: "flex-start" }}>
-        <span style={{ width: 34, height: 34, borderRadius: 10, background: "var(--accion)" }} />
-        <span className="monto" style={{ fontSize: 22, fontStretch: "118%" }}>
-          encargo
-        </span>
-      </div>
+      <Logo tam={34} />
       <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>
         <h1 className="pantalla__titulo" style={{ fontSize: 40 }}>
           Hola, Rosa.
