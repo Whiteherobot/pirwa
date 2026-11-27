@@ -1,12 +1,11 @@
 // Hijo · Recargar, Reglas y Retirar. Cada una es una acción que firma el hijo.
 
 import { useState } from "react";
-import { Link } from "react-router";
 import { BOLSILLOS, DEVNET, ErrorRemesa, type Bolsillo } from "@sdk";
 import { USAR_MOCK, useSesion } from "../../lib/sesion";
 import { useCarga } from "../../lib/useCarga";
 import { dinero, leerMonto, recortar } from "../../lib/formato";
-import { AvisoError, BarraLimite, Boton, Direccion, Monto, NOMBRE_BOLSILLO, Tarjeta } from "../../ui";
+import { AvisoError, BarraLimite, Boton, Direccion, Monto, NOMBRE_BOLSILLO, Tarjeta, Volver } from "../../ui";
 import { mensajeDeFallo } from "../mama/Confirmar";
 import { CodigoQR, PideBilletera } from "./comun";
 
@@ -68,7 +67,7 @@ export function Recargar() {
 
   return (
     <>
-      <Link to="/hijo">← Panel</Link>
+      <Volver a="/hijo" />
       <h1 className="pantalla__titulo">Recargar</h1>
       <div className="pestanas" role="tablist">
         <button role="tab" aria-selected={via === "billetera"} onClick={() => setVia("billetera")}>
@@ -92,8 +91,11 @@ export function Recargar() {
             <AvisoError error={error} />
             {hecho && <Listo texto={`Listo: recargaste ${dinero(hecho.monto)}. Rosa ya lo ve.`} firma={hecho.firma} />}
             <Boton disabled={!monto || enviando || (!USAR_MOCK && !billetera)} onClick={enviar}>
-              {enviando ? "Recargando…" : `Recargar ${monto ? dinero(monto) : ""} · firma en tu billetera`}
+              {enviando ? "Recargando…" : `Recargar ${monto ? dinero(monto) : ""}`}
             </Boton>
+            <div className="texto-2" style={{ textAlign: "center" }}>
+              Lo firmas en tu billetera.
+            </div>
           </div>
         </Tarjeta>
       ) : (
@@ -154,6 +156,7 @@ export function Reglas() {
 
   return (
     <>
+      <Volver a="/hijo" />
       <h1 className="pantalla__titulo">Reglas de la plata</h1>
       <p className="texto-2" style={{ margin: 0 }}>
         Las pones una vez. Rosa paga sin pedirte permiso; tú solo ves el recibo. Cada bolsillo sirve en cualquier comercio registrado.
@@ -192,11 +195,13 @@ export function Reglas() {
             );
           })}
           <Tarjeta>
-            <b className="color-emergencia" style={{ fontSize: 18 }}>
-              Emergencia
-            </b>
-            <Monto valor={remesa.emergencia} tam="l" />
-            <div className="texto-2">Reserva para salud, las 24 horas. Te avisa cuando Rosa la usa.</div>
+            <div style={{ display: "grid", gap: 8 }}>
+              <b className="color-emergencia" style={{ fontSize: 18 }}>
+                Emergencia
+              </b>
+              <Monto valor={remesa.emergencia} tam="l" />
+              <div className="texto-2">Reserva para salud, las 24 horas. Te avisa cuando Rosa la usa.</div>
+            </div>
           </Tarjeta>
         </div>
       )}
@@ -235,7 +240,7 @@ export function Retirar() {
 
   return (
     <>
-      <Link to="/hijo">← Panel</Link>
+      <Volver a="/hijo" />
       <h1 className="pantalla__titulo">Retirar saldo</h1>
       <p className="texto-2" style={{ margin: 0 }}>
         Saca la plata que Rosa no ha usado. Vuelve a tu billetera y deja de estar disponible para ella. La reserva de emergencia no se retira.

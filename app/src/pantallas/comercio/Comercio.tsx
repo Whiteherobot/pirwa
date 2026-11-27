@@ -40,10 +40,9 @@ export function Cobrar() {
   const [error, setError] = useState<Error | null>(null);
   const monto = leerMonto(texto);
 
-  const { cobros, saldo, error: errorCobros } = useCobros((r) => {
+  const { saldo, error: errorCobros } = useCobros((r) => {
     if (qr !== null && r.monto === qr) ir(`/comercio/recibido?r=${encodeURIComponent(r.id)}`);
   });
-  const hoy = cobros ? deHoy(cobros).reduce((a, r) => a + r.monto, 0n) : null;
 
   // Solo en mock: hace de Rosa pagando este QR (en devnet se espera el pago real).
   const simular = async () => {
@@ -66,9 +65,12 @@ export function Cobrar() {
           <div className="texto-2">Comercio</div>
           <b style={{ fontSize: 20 }}>{MI_COMERCIO.nombre}</b>
         </div>
-        {hoy !== null && (
-          <Link to="/comercio/retirar" className="chip">
-            Hoy {dinero(hoy)}
+        {saldo !== null && (
+          <Link to="/comercio/retirar" style={{ textAlign: "right", textDecoration: "none", color: "inherit" }}>
+            <div className="texto-2">En su cuenta</div>
+            <b className="monto" style={{ fontSize: 20 }}>
+              {dinero(saldo)}
+            </b>
           </Link>
         )}
       </div>
@@ -109,11 +111,6 @@ export function Cobrar() {
             Cambiar monto
           </Boton>
         </>
-      )}
-      {saldo !== null && (
-        <p className="texto-2" style={{ margin: 0 }}>
-          En su cuenta: {dinero(saldo)}
-        </p>
       )}
     </>
   );

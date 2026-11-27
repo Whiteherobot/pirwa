@@ -8,7 +8,7 @@ import { DEVNET, type Billetera } from "@sdk";
 import { USAR_MOCK, useSesion } from "../../lib/sesion";
 import { HAY_GOOGLE, useConectarPhantom } from "../../wallet/phantom";
 import { crearBilleteraPrueba } from "../../wallet/prueba";
-import { AvisoError, Boton, Pantalla } from "../../ui";
+import { AvisoError, Boton, BotonGoogle, Logo, Pantalla } from "../../ui";
 
 export default function EntrarHijo() {
   const { entrar } = useSesion();
@@ -47,12 +47,7 @@ export default function EntrarHijo() {
 
   return (
     <Pantalla>
-      <div className="fila" style={{ justifyContent: "flex-start" }}>
-        <span style={{ width: 34, height: 34, borderRadius: 10, background: "var(--accion)" }} />
-        <span className="monto" style={{ fontSize: 22, fontStretch: "118%" }}>
-          encargo
-        </span>
-      </div>
+      <Logo tam={34} />
       <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 14 }}>
         <h1 className="pantalla__titulo" style={{ fontSize: 36 }}>
           Cuida a los tuyos desde lejos.
@@ -63,15 +58,11 @@ export default function EntrarHijo() {
       </div>
       <AvisoError error={error} />
       {USAR_MOCK ? (
-        <Boton variante="pollar" style={{ minHeight: 60 }} onClick={() => entrarCon()}>
-          Seguir con Google
-        </Boton>
+        <BotonGoogle onClick={() => entrarCon()} />
       ) : (
         <>
           {HAY_GOOGLE && (
-            <Boton variante="pollar" style={{ minHeight: 60 }} disabled={conectando} onClick={() => conectar("google")}>
-              Seguir con Google
-            </Boton>
+            <BotonGoogle disabled={conectando} onClick={() => conectar("google")} />
           )}
           <Boton variante="secundario" style={{ minHeight: 56 }} disabled={conectando} onClick={() => conectar("injected")}>
             {conectando ? "Conectando…" : "Conectar billetera (Phantom)"}
