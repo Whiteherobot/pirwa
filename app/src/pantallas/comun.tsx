@@ -2,7 +2,10 @@
 
 import { useEffect } from "react";
 import { Navigate, Outlet, useNavigate } from "react-router";
+import { PROGRAM_ID } from "@sdk";
 import { USAR_MOCK, useSesion, type Rol } from "../lib/sesion";
+import { useCarga } from "../lib/useCarga";
+import { recortar } from "../lib/formato";
 import { Iconos, Pantalla, TabBar, type Pestana } from "../ui";
 
 /** Protege las rutas de un rol. Abrir /mama, /hijo o /comercio directo entra con
@@ -57,5 +60,23 @@ export function Pendiente({ titulo, tarea }: { titulo: string; tarea: string }) 
       <h1 className="pantalla__titulo">{titulo}</h1>
       <p className="texto-2">Llega en {tarea}.</p>
     </>
+  );
+}
+
+/** Pie con el programa en devnet y cuántos recibos reales hay en la red (solo fuera del mock). */
+export function PieSolana() {
+  const { cliente } = useSesion();
+  const { datos: recibos } = useCarga(() => cliente.listRecibos(), [cliente]);
+  if (USAR_MOCK) return null;
+  const programa = PROGRAM_ID.toBase58();
+  return (
+    <p className="pie-solana">
+      Programa en Solana devnet ·{" "}
+      <a href={`https://explorer.solana.com/address/${programa}?cluster=devnet`} target="_blank" rel="noreferrer">
+        <span className="direccion">{recortar(programa)}</span>
+      </a>
+      <br />
+      {recibos === null ? "Leyendo recibos de la red…" : `${recibos.length} recibos reales leídos de la red`}
+    </p>
   );
 }

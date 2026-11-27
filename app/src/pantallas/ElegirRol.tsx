@@ -6,6 +6,7 @@ import { useNavigate } from "react-router";
 import { reiniciarMock } from "@sdk";
 import { Boton, Chip, Logo, Pantalla } from "../ui";
 import { USAR_MOCK, useSesion, type Rol } from "../lib/sesion";
+import { PieSolana } from "./comun";
 
 const ROLES: { rol: Rol; titulo: string; detalle: string }[] = [
   { rol: "mama", titulo: "Soy la familia", detalle: "Rosa · Cuenca. Paga con QR y reparte en casa." },
@@ -53,6 +54,7 @@ export default function ElegirRol() {
           {reiniciado ? "Datos de la demo reiniciados" : "Reiniciar demo"}
         </button>
       )}
+      <PieSolana />
     </Pantalla>
   );
 }
