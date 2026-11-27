@@ -1,7 +1,8 @@
 // Formato para mostrar. Los montos viajan siempre en micro-USDC (bigint);
 // solo aquí se convierten a texto.
 
-import { aDolares } from "@sdk";
+// Sin importar @sdk a propósito: así este archivo (y qr.ts) se puede probar en Node.
+const aDolares = (m: bigint) => Number(m) / 1_000_000;
 
 const conCentavos = new Intl.NumberFormat("es-EC", {
   minimumFractionDigits: 2,
