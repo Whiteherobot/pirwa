@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { crearClienteMock, COMERCIOS_DEMO } from "./mock";
+import { crearClienteMock, COMERCIOS_DEMO, reiniciarMock } from "./mock";
 import { ErrorRemesa, usd } from "./types";
 
 const [farmacia, coral] = COMERCIOS_DEMO;
@@ -38,6 +38,32 @@ test("el hijo recibe el recibo en vivo", async () => {
   c.onRecibo((r) => (visto = r.id));
   const r = await c.pay(coral.direccion, usd(5.2));
   assert.equal(visto, r.id);
+});
+
+// Almacén en memoria que hace de localStorage compartido entre "pestañas".
+function almacenFalso() {
+  const m = new Map<string, string>();
+  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
+}
+
+test("con almacén: lo que paga una pestaña lo ve la otra", async () => {
+  const almacen = almacenFalso();
+  const mama = crearClienteMock({ almacen });
+  const hijo = crearClienteMock({ almacen });
+  const r = await mama.pay(coral.direccion, usd(5.2));
+  const recibos = await hijo.listRecibos();
+  assert.equal(recibos[0].id, r.id);
+  assert.equal((await hijo.getRemesa()).total, usd(362.8));
+});
+
+test("con almacén: recargar la página no borra nada y reiniciarMock vuelve al inicio", async () => {
+  const almacen = almacenFalso();
+  const r = await crearClienteMock({ almacen }).pay(coral.direccion, usd(5.2));
+  await crearClienteMock({ almacen }).reclassify(r.id, { comida: usd(5.2) });
+  const despues = crearClienteMock({ almacen }); // "F5"
+  assert.equal((await despues.getRemesa()).bolsillos.comida.gastado, usd(5.2));
+  reiniciarMock(almacen);
+  assert.equal((await crearClienteMock({ almacen }).getRemesa()).total, usd(368));
 });
 
 test("emergencia solo en salud", async () => {
