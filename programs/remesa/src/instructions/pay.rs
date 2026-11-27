@@ -1,8 +1,9 @@
 use anchor_lang::prelude::*;
-use anchor_spl::token_interface::{transfer_checked, Mint, TokenAccount, TokenInterface, TransferChecked};
+use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
 
-use crate::{constants::*, error::ErrorCode, state::*};
+use crate::{boveda::pagar_desde_boveda, constants::*, error::ErrorCode, state::*};
 
+/// Cuentas de un pago en caja. Las usan `pay` y `emergency_pay`.
 #[derive(Accounts)]
 pub struct Pay<'info> {
     pub beneficiario: Signer<'info>,
@@ -30,45 +31,45 @@ pub struct Pay<'info> {
     pub system_program: Program<'info, System>,
 }
 
+impl<'info> Pay<'info> {
+    pub fn transferir(&self, monto: u64) -> Result<()> {
+        pagar_desde_boveda(&self.remesa, &self.boveda, &self.mint, &self.comercio_token, &self.token_program, monto)
+    }
+
+    /// Llena el recibo y avanza el contador de la remesa.
+    pub fn emitir_recibo(&mut self, bump: u8, monto: u64, emergencia: bool) -> Result<()> {
+        let recibo = &mut self.recibo;
+        recibo.remesa = self.remesa.key();
+        recibo.id = self.remesa.num_recibos;
+        recibo.comercio = self.comercio.wallet;
+        recibo.monto = monto;
+        recibo.fecha = Clock::get()?.unix_timestamp;
+        recibo.emergencia = emergencia;
+        recibo.factura_hash = [0; 32];
+        recibo.bump = bump;
+        if emergencia {
+            // La emergencia ya sabe a qué bolsillo va: salud. No descuenta del límite mensual.
+            recibo.splits = [0; NUM_BOLSILLOS];
+            recibo.splits[SALUD as usize] = monto;
+            recibo.estado = EstadoRecibo::Repartido;
+        } else {
+            recibo.splits = [0; NUM_BOLSILLOS];
+            recibo.estado = EstadoRecibo::PorRepartir;
+        }
+        self.remesa.num_recibos = self.remesa.num_recibos.checked_add(1).ok_or(ErrorCode::Desbordamiento)?;
+        Ok(())
+    }
+}
+
 /// Pago en caja: solo revisa que el comercio esté registrado y que alcance el saldo
 /// disponible (total menos emergencia). El recibo queda por repartir.
 pub fn handle_pay(ctx: Context<Pay>, monto: u64) -> Result<()> {
     require!(monto > 0, ErrorCode::MontoInvalido);
     require!(ctx.accounts.comercio.registrado, ErrorCode::ComercioNoRegistrado);
 
-    let remesa = &ctx.accounts.remesa;
-    let disponible = ctx.accounts.boveda.amount.saturating_sub(remesa.emergencia);
+    let disponible = ctx.accounts.boveda.amount.saturating_sub(ctx.accounts.remesa.emergencia);
     require!(disponible >= monto, ErrorCode::SaldoInsuficiente);
 
-    let hijo = remesa.hijo;
-    let beneficiario = remesa.beneficiario;
-    let semillas: &[&[u8]] = &[REMESA_SEED, hijo.as_ref(), beneficiario.as_ref(), &[remesa.bump]];
-    let cuentas = TransferChecked {
-        from: ctx.accounts.boveda.to_account_info(),
-        mint: ctx.accounts.mint.to_account_info(),
-        to: ctx.accounts.comercio_token.to_account_info(),
-        authority: ctx.accounts.remesa.to_account_info(),
-    };
-    transfer_checked(
-        CpiContext::new_with_signer(ctx.accounts.token_program.key(), cuentas, &[semillas]),
-        monto,
-        ctx.accounts.mint.decimals,
-    )?;
-
-    let id = ctx.accounts.remesa.num_recibos;
-    let recibo = &mut ctx.accounts.recibo;
-    recibo.remesa = ctx.accounts.remesa.key();
-    recibo.id = id;
-    recibo.comercio = ctx.accounts.comercio.wallet;
-    recibo.monto = monto;
-    recibo.fecha = Clock::get()?.unix_timestamp;
-    recibo.estado = EstadoRecibo::PorRepartir;
-    recibo.emergencia = false;
-    recibo.splits = [0; NUM_BOLSILLOS];
-    recibo.factura_hash = [0; 32];
-    recibo.bump = ctx.bumps.recibo;
-
-    let remesa = &mut ctx.accounts.remesa;
-    remesa.num_recibos = remesa.num_recibos.checked_add(1).ok_or(ErrorCode::Desbordamiento)?;
-    Ok(())
+    ctx.accounts.transferir(monto)?;
+    ctx.accounts.emitir_recibo(ctx.bumps.recibo, monto, false)
 }
