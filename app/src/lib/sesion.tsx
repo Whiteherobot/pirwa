@@ -48,6 +48,8 @@ export function SesionProvider({ children }: { children: ReactNode }) {
       hijo: DEVNET.hijo,
       beneficiario: DEVNET.beneficiario,
       mint: DEVNET.mint,
+      // Demo: si el programa rechaza un pago, el rechazo queda como transacción en devnet.
+      rechazosEnCadena: true,
     });
   }, [billetera, rol]);
 

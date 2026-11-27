@@ -24,6 +24,8 @@ export interface ResultadoPago {
   reciboId?: string;
   codigo?: string;
   mensaje?: string;
+  /** Código del error del programa cuando el rechazo quedó en la red. */
+  codigoPrograma?: string;
 }
 
 /** Errores que no vienen del programa (billetera, red, SOL para la comisión). */
@@ -57,18 +59,10 @@ export default function Confirmar() {
 
   if (!comercio || monto <= 0n) return <Navigate to="/mama" replace />;
 
-  const base: ResultadoPago = { comercio, nombre: datos?.c?.nombre ?? "Este comercio", categoria: datos?.c?.categoria, monto: monto.toString() };
-
-  // Si el comercio no existe o no está registrado, ni intentamos pagar.
-  if (datos && !datos.c?.registrado) {
-    return (
-      <Navigate
-        to="/mama/no-se-pudo"
-        replace
-        state={{ ...base, codigo: "comercio_no_registrado", mensaje: "Este comercio no está registrado. No se le cobró nada." }}
-      />
-    );
-  }
+  // Una tienda no registrada no se rechaza aquí: la rechaza el programa, y el rechazo
+  // queda como transacción en la red (ver rechazosEnCadena en lib/sesion.tsx).
+  const nombre = datos ? (datos.c?.nombre ?? "Tienda no registrada") : "Este comercio";
+  const base: ResultadoPago = { comercio, nombre, categoria: datos?.c?.categoria, monto: monto.toString() };
 
   const pagar = async () => {
     setPagando(true);
@@ -82,7 +76,7 @@ export default function Confirmar() {
       });
     } catch (e) {
       if (e instanceof ErrorRemesa) {
-        ir("/mama/no-se-pudo", { replace: true, state: { ...base, codigo: e.codigo, mensaje: e.message } satisfies ResultadoPago });
+        ir("/mama/no-se-pudo", { replace: true, state: { ...base, codigo: e.codigo, mensaje: e.message, firma: e.firma, codigoPrograma: e.codigoPrograma } satisfies ResultadoPago });
       } else {
         console.error("pay falló", e);
         setError(new Error(mensajeDeFallo(e)));
@@ -101,19 +95,19 @@ export default function Confirmar() {
       <div style={{ fontSize: 22, fontWeight: 600 }}>¿Pagar esto?</div>
       <AvisoError error={errorCarga} />
       <div className="tarjeta" style={{ borderRadius: 24, padding: "30px 20px", textAlign: "center", display: "grid", gap: 8 }}>
-        <div style={{ fontSize: 22, fontWeight: 700 }}>{datos?.c?.nombre ?? "…"}</div>
+        <div style={{ fontSize: 22, fontWeight: 700 }}>{datos ? nombre : "…"}</div>
         <Monto valor={monto} tam="xxl" />
         {disponible !== null && !noAlcanza && (
           <div style={{ fontSize: 19, color: "var(--texto-3)" }}>Le quedan {dinero(disponible - monto)} para usar</div>
         )}
       </div>
-      {datos?.c && disponible !== null && (
+      {datos && disponible !== null && (
         <Voz
           texto={
             noAlcanza
               ? `No le alcanza. Tiene ${montoEnPalabras(disponible)} para usar.` +
                 (conEmergencia ? " Como es de salud, puede pagarlo con la reserva de emergencia." : " No se le cobró nada.")
-              : `Va a pagar ${montoEnPalabras(monto)} en ${datos.c.nombre}. Si está bien, toque el botón verde.`
+              : `Va a pagar ${montoEnPalabras(monto)} en ${nombre}. Si está bien, toque el botón verde.`
           }
         />
       )}
@@ -142,7 +136,7 @@ export default function Confirmar() {
             variante="peligro"
             style={{ minHeight: 72, fontSize: 22, borderRadius: 20 }}
             disabled={emergencia.pagando}
-            onClick={() => emergencia.pagar({ ...base, nombre: datos!.c!.nombre })}
+            onClick={() => emergencia.pagar(base)}
           >
             {emergencia.pagando ? "Pagando…" : `Pagar ${dinero(monto)} con emergencia`}
           </Boton>
