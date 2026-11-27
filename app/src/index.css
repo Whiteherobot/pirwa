@@ -1,0 +1,5 @@
+/* Estilos mínimos de la prueba A1. Los tokens del diseño llegan en A2. */
+:root { font-family: system-ui, sans-serif; color: #17181c; background: #f4f1ea; }
+button { font: inherit; padding: 12px 16px; border-radius: 12px; border: 1px solid #e3ded3; background: #fff; cursor: pointer; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+code { font-family: ui-monospace, monospace; }
