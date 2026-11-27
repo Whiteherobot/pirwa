@@ -13,11 +13,15 @@ import Pagado from "./pantallas/mama/Pagado";
 import NoSePudo from "./pantallas/mama/NoSePudo";
 import MisPagos from "./pantallas/mama/MisPagos";
 import PanelHijo from "./pantallas/hijo/Panel";
+import EntrarHijo from "./pantallas/hijo/Entrar";
+import { DetalleRecibo, RecibosHijo } from "./pantallas/hijo/Recibos";
+import { Recargar, Reglas, Retirar } from "./pantallas/hijo/Acciones";
 
 const router = createBrowserRouter([
   { path: "/", element: <ElegirRol /> },
   { path: RUTA_VUELTA, element: <Volver /> },
   { path: "/mama/entrar", element: <EntrarMama /> },
+  { path: "/hijo/entrar", element: <EntrarHijo /> },
   {
     path: "/mama",
     element: <GuardiaRol rol="mama" />,
@@ -58,15 +62,18 @@ const router = createBrowserRouter([
             ancha
             pestanas={[
               { a: "/hijo", texto: "Inicio", icono: Iconos.inicio },
-              { a: "/hijo/comercios", texto: "Reglas", icono: Iconos.comercios },
+              { a: "/hijo/reglas", texto: "Reglas", icono: Iconos.comercios },
               { a: "/hijo/recibos", texto: "Recibos", icono: Iconos.recibos },
             ]}
           />
         ),
         children: [
           { index: true, element: <PanelHijo /> },
-          { path: "comercios", element: <Pendiente titulo="Reglas de la plata" tarea="A6" /> },
-          { path: "recibos", element: <Pendiente titulo="Recibos" tarea="A6" /> },
+          { path: "reglas", element: <Reglas /> },
+          { path: "recibos", element: <RecibosHijo /> },
+          { path: "recibos/:id", element: <DetalleRecibo /> },
+          { path: "recargar", element: <Recargar /> },
+          { path: "retirar", element: <Retirar /> },
         ],
       },
     ],

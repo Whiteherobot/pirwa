@@ -26,7 +26,7 @@ export default function ElegirRol() {
           variante="secundario"
           style={{ flexDirection: "column", alignItems: "flex-start", textAlign: "left", padding: 18, minHeight: 88 }}
           onClick={() => {
-            if (r.rol === "mama") return ir("/mama/entrar");
+            if (r.rol !== "comercio") return ir(`/${r.rol}/entrar`);
             entrar(r.rol);
             ir(`/${r.rol}`);
           }}
