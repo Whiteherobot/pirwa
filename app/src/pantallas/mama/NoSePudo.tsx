@@ -8,6 +8,7 @@ import { dinero } from "../../lib/formato";
 import { AvisoError, Boton, Iconos, Pantalla } from "../../ui";
 import type { ResultadoPago } from "./Confirmar";
 import { usePagoEmergencia } from "./Emergencia";
+import Voz from "./Voz";
 
 /** Qué puede hacer la mamá según el motivo. */
 function queHacer(codigo?: string): string {
@@ -43,6 +44,13 @@ export default function NoSePudo() {
         <div style={{ fontSize: 21, fontWeight: 700 }}>{nombre}</div>
         <div className="texto-familia">{noRegistrado ? "Esta tienda no está registrada. No se le cobró nada." : r.mensaje}</div>
         {r.codigo === "saldo_insuficiente" && remesa && <div className="texto-mama">Tiene {dinero(disponible)} para usar.</div>}
+        <Voz
+          texto={
+            `No se pudo pagar en ${nombre}. ` +
+            (noRegistrado ? "Esta tienda no está registrada. No se le cobró nada. " : "No se le cobró nada. ") +
+            (puedeEmergencia ? "Como es de salud, puede pagarlo con la reserva de emergencia." : queHacer(r.codigo))
+          }
+        />
         <div className="texto-mama" style={{ background: "#fff", borderRadius: 16, padding: "14px 16px" }}>
           <b>Qué hacer:</b> {puedeEmergencia ? "como es de salud, puede pagarlo con la reserva de emergencia." : queHacer(r.codigo)}
         </div>

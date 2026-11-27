@@ -5,6 +5,8 @@ import { dinero, recortar } from "../../lib/formato";
 import { USAR_MOCK } from "../../lib/sesion";
 import { Boton, Iconos, Pantalla } from "../../ui";
 import type { ResultadoPago } from "./Confirmar";
+import Voz from "./Voz";
+import { montoEnPalabras } from "../../lib/voz";
 
 export default function Pagado() {
   const ir = useNavigate();
@@ -22,6 +24,12 @@ export default function Pagado() {
           {dinero(BigInt(r.monto))}
         </div>
         <div style={{ fontSize: 21 }}>a {r.nombre}</div>
+        <Voz
+          texto={
+            `Listo, pagó ${montoEnPalabras(BigInt(r.monto))} a ${r.nombre}.` +
+            (r.quedan ? ` Le quedan ${montoEnPalabras(BigInt(r.quedan))} para usar.` : "")
+          }
+        />
         {r.emergencia ? (
           <div style={{ fontSize: 18, color: "#3f4f45" }}>Se pagó con la reserva de emergencia.</div>
         ) : (
