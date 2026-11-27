@@ -52,7 +52,7 @@ export default function Pagado() {
         </div>
       )}
       {!r.emergencia && (
-        <Boton variante="borde" onClick={() => ir("/mama/pagos", { replace: true })}>
+        <Boton variante="borde" onClick={() => ir(r.reciboId ? `/mama/pagos?r=${r.reciboId}` : "/mama/pagos", { replace: true })}>
           Repartir ahora
         </Boton>
       )}

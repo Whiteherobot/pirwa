@@ -11,6 +11,7 @@ import Escanear from "./pantallas/mama/Escanear";
 import Confirmar from "./pantallas/mama/Confirmar";
 import Pagado from "./pantallas/mama/Pagado";
 import NoSePudo from "./pantallas/mama/NoSePudo";
+import MisPagos from "./pantallas/mama/MisPagos";
 import PanelHijo from "./pantallas/hijo/Panel";
 
 const router = createBrowserRouter([
@@ -33,7 +34,7 @@ const router = createBrowserRouter([
         ),
         children: [
           { index: true, element: <InicioMama /> },
-          { path: "pagos", element: <Pendiente titulo="Mis pagos" tarea="A5" /> },
+          { path: "pagos", element: <MisPagos /> },
           { path: "ayuda", element: <Pendiente titulo="Ayuda" tarea="una fase posterior" /> },
           { path: "emergencia", element: <Pendiente titulo="Emergencia 24 h" tarea="una fase posterior" /> },
           { path: "efectivo", element: <Pendiente titulo="Efectivo" tarea="una fase posterior" /> },
