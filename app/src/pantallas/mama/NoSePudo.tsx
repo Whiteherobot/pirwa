@@ -2,10 +2,10 @@
 // a quién, por qué y qué hacer. Si es salud y no alcanza, ofrece la reserva de emergencia.
 
 import { Navigate, useLocation, useNavigate } from "react-router";
-import { useSesion } from "../../lib/sesion";
+import { USAR_MOCK, useSesion } from "../../lib/sesion";
 import { useCarga } from "../../lib/useCarga";
 import { dinero } from "../../lib/formato";
-import { AvisoError, Boton, Iconos, Pantalla } from "../../ui";
+import { AvisoError, Boton, Iconos, Pantalla, SelloSolana } from "../../ui";
 import type { ResultadoPago } from "./Confirmar";
 import { usePagoEmergencia } from "./Emergencia";
 import Voz from "./Voz";
@@ -44,6 +44,7 @@ export default function NoSePudo() {
         <div style={{ fontSize: 21, fontWeight: 700 }}>{nombre}</div>
         <div className="texto-familia">{noRegistrado ? "Esta tienda no está registrada. No se le cobró nada." : r.mensaje}</div>
         {r.codigo === "saldo_insuficiente" && remesa && <div className="texto-mama">Tiene {dinero(disponible)} para usar.</div>}
+        {!USAR_MOCK && <SelloSolana firma={r.firma} codigo={r.codigoPrograma} rechazo />}
         <Voz
           texto={
             `No se pudo pagar en ${nombre}. ` +

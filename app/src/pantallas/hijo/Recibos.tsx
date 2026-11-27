@@ -1,13 +1,16 @@
 // Hijo · Recibos: la lista completa (pestaña de abajo) y el detalle de cada uno.
 
 import { useParams } from "react-router";
+import { PublicKey } from "@solana/web3.js";
 import { BOLSILLOS } from "@sdk";
-import { useSesion, USAR_MOCK } from "../../lib/sesion";
+import { conexion, useSesion, USAR_MOCK } from "../../lib/sesion";
+import { useCarga } from "../../lib/useCarga";
 import { useRemesaEnVivo } from "../../lib/useRemesaEnVivo";
 import { useComercios } from "../../lib/useComercios";
 import { dinero, recortar } from "../../lib/formato";
-import { AvisoError, Chip, Monto, NOMBRE_BOLSILLO, Tarjeta, Volver } from "../../ui";
+import { AvisoError, Chip, Monto, NOMBRE_BOLSILLO, SelloSolana, Tarjeta, Volver } from "../../ui";
 import { ListaRecibos } from "./comun";
+import { PieSolana } from "../comun";
 
 const fechaLarga = new Intl.DateTimeFormat("es-EC", { weekday: "long", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 
@@ -22,6 +25,7 @@ export function RecibosHijo() {
         <span className="en-vivo">En vivo desde la red Solana</span>
         {recibos ? <ListaRecibos cliente={cliente} recibos={recibos} nuevos={nuevos} /> : <p className="texto-2">Cargando…</p>}
       </Tarjeta>
+      <PieSolana />
     </>
   );
 }
@@ -33,6 +37,12 @@ export function DetalleRecibo() {
   const r = recibos?.find((x) => x.id === id);
   const comercio = useComercios(cliente, r ? [r.comercio] : []);
   const n = recibos && r ? recibos.length - recibos.indexOf(r) : 0;
+  // La firma más antigua del recibo es el pago que lo creó.
+  const { datos: firmaPago } = useCarga(async () => {
+    if (USAR_MOCK || !id) return null;
+    const firmas = await conexion.getSignaturesForAddress(new PublicKey(id), { limit: 20 });
+    return firmas.at(-1)?.signature ?? null;
+  }, [id]);
 
   return (
     <>
@@ -85,11 +95,7 @@ export function DetalleRecibo() {
               </span>
             </div>
           </Tarjeta>
-          {!USAR_MOCK && (
-            <a href={`https://explorer.solana.com/address/${r.id}?cluster=devnet`} target="_blank" rel="noreferrer">
-              Ver en el explorador de Solana
-            </a>
-          )}
+          {!USAR_MOCK && <SelloSolana firma={r.firma ?? firmaPago ?? undefined} cuenta={r.id} />}
           <p className="texto-2" style={{ margin: 0 }}>
             Este recibo vive en la red y nadie lo puede editar.
           </p>

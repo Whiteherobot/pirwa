@@ -120,6 +120,26 @@ export function Hoja({ abierta, alCerrar, children }: { abierta: boolean; alCerr
   );
 }
 
+/** Sello "Verificado en Solana": abre en el explorador de devnet la transacción (o el recibo). */
+export function SelloSolana({ firma, cuenta, codigo, rechazo }: { firma?: string; cuenta?: string; codigo?: string; rechazo?: boolean }) {
+  if (!firma && !cuenta) return null;
+  const href = firma
+    ? `https://explorer.solana.com/tx/${firma}?cluster=devnet`
+    : `https://explorer.solana.com/address/${cuenta}?cluster=devnet`;
+  return (
+    <a className={`sello ${rechazo ? "sello--rechazo" : ""}`} href={href} target="_blank" rel="noreferrer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z" />
+        {rechazo ? <path d="M9.5 9.5l5 5M14.5 9.5l-5 5" /> : <path d="M8.5 12l2.5 2.5 4.5-5" />}
+      </svg>
+      <span>
+        <b>{rechazo ? "Rechazado en Solana" : "Verificado en Solana"}</b> · {firma ? "ver transacción" : "ver recibo"}
+      </span>
+      {codigo && <span className="sello__codigo">{codigo}</span>}
+    </a>
+  );
+}
+
 export function AvisoError({ error }: { error: Error | null }) {
   if (!error) return null;
   return (
