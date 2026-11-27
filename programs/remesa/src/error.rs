@@ -20,4 +20,6 @@ pub enum ErrorCode {
     SumaNoCuadra,
     #[msg("Este pago ya fue repartido")]
     ReciboYaRepartido,
+    #[msg("La emergencia solo sirve para salud")]
+    EmergenciaSoloSalud,
 }
