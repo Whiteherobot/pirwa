@@ -468,3 +468,132 @@ button {
 .color-comida { color: var(--texto-3); }
 .color-libre { color: var(--dinero); }
 .color-emergencia { color: var(--rechazo); }
+
+/* --- A6: panel del hijo --- */
+.cabecera-hijo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.acciones {
+  display: flex;
+  gap: 8px;
+}
+.acciones .boton {
+  width: auto;
+}
+.rejilla-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 14px;
+}
+.pestanas {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--linea);
+}
+.pestanas button {
+  background: none;
+  border: 0;
+  padding: 10px 14px;
+  font-weight: 700;
+  color: var(--texto-2);
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+.pestanas button[aria-selected="true"] {
+  color: var(--accion);
+  border-bottom-color: var(--accion);
+}
+.en-vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--exito-texto);
+}
+.en-vivo::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--exito);
+  animation: latir 1.6s ease-in-out infinite;
+}
+@keyframes latir {
+  50% { opacity: 0.3; }
+}
+.movimiento {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linea);
+  color: inherit;
+  text-decoration: none;
+}
+.movimiento:last-child {
+  border-bottom: 0;
+}
+.movimiento--nuevo {
+  animation: resaltar 2.4s ease-out;
+}
+@keyframes resaltar {
+  from { background: var(--exito-suave); }
+}
+.campo {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.campo input {
+  height: 52px;
+  border-radius: var(--r-s);
+  border: 1.5px solid var(--linea);
+  padding: 0 14px;
+  font: 800 22px var(--f-monto);
+  font-variant-numeric: tabular-nums;
+  background: #fff;
+  color: var(--tinta);
+}
+.chips-monto {
+  display: flex;
+  gap: 8px;
+}
+.chips-monto .boton {
+  min-height: 44px;
+}
+.qr-caja {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.qr-caja img {
+  width: 132px;
+  height: 132px;
+  border-radius: var(--r-s);
+  border: 1px solid var(--linea);
+  background: #fff;
+}
+.pasos {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+  font-size: 17px;
+}
+.dato {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linea);
+}
+.dato:last-child {
+  border-bottom: 0;
+}

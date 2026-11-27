@@ -20,6 +20,8 @@ export const DIRECCION_DEMO: Record<Rol, string> = {
 
 // Un solo mock para toda la app: así lo que paga la mamá lo ve el hijo y el comercio.
 const clienteMock = USAR_MOCK ? crearCliente({ usarMock: true }) : null;
+// Solo en desarrollo: window.__clienteMock.pay(...) simula a Rosa pagando mientras se muestra el panel del hijo.
+if (import.meta.env.DEV && clienteMock) (window as unknown as { __clienteMock: Cliente }).__clienteMock = clienteMock;
 const conexion = new Connection(import.meta.env.VITE_RPC_URL ?? DEVNET.rpc, "confirmed");
 
 interface Sesion {
