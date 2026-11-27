@@ -18,6 +18,7 @@ import {
   Billetera,
   Bolsillo,
   Cliente,
+  CodigoError,
   ErrorRemesa,
   Recibo,
   Remesa,
@@ -62,19 +63,26 @@ export function crearPrograma(connection: Connection, billetera: Billetera) {
   return new Program(idlJson as Idl, provider) as unknown as Program<RemesaPrograma>;
 }
 
+/** Error de una transacción que llegó a la red y el programa rechazó (ver `enviarSinSimular`). */
+class RechazoEnCadena extends Error {
+  constructor(public firma: string, public logs: string[]) {
+    super(`Transacción rechazada en la red: ${firma}`);
+  }
+}
+
 function traducirError(e: unknown): never {
-  const err = e as { error?: { errorCode?: { code?: string } }; logs?: string[]; message?: string };
+  const err = e as { error?: { errorCode?: { code?: string } }; logs?: string[]; message?: string; firma?: string };
   const txt = [err.error?.errorCode?.code, ...(err.logs ?? []), err.message].join(" ");
+  // Anchor deja en los logs "Error Code: <Nombre>": es lo que mostramos como código del programa.
+  const codigoPrograma = err.error?.errorCode?.code ?? txt.match(/Error Code: (\w+)/)?.[1];
+  const rechazo = (codigo: CodigoError, mensaje: string) => new ErrorRemesa(codigo, mensaje, err.firma, codigoPrograma);
   if (/ComercioNoRegistrado|AccountNotInitialized/.test(txt))
-    throw new ErrorRemesa("comercio_no_registrado", "Este comercio no está registrado. No se le cobró nada.");
+    throw rechazo("comercio_no_registrado", "Este comercio no está registrado. No se le cobró nada.");
   if (/SaldoInsuficiente|insufficient funds/.test(txt))
-    throw new ErrorRemesa("saldo_insuficiente", "No alcanza el saldo. No se le cobró nada.");
-  if (/SumaNoCuadra/.test(txt))
-    throw new ErrorRemesa("suma_no_cuadra", "La suma de los bolsillos no es igual al pago.");
-  if (/ReciboYaRepartido/.test(txt))
-    throw new ErrorRemesa("recibo_ya_repartido", "Este pago ya fue repartido.");
-  if (/EmergenciaSoloSalud/.test(txt))
-    throw new ErrorRemesa("emergencia_solo_salud", "La emergencia solo sirve para salud.");
+    throw rechazo("saldo_insuficiente", "No alcanza el saldo. No se le cobró nada.");
+  if (/SumaNoCuadra/.test(txt)) throw rechazo("suma_no_cuadra", "La suma de los bolsillos no es igual al pago.");
+  if (/ReciboYaRepartido/.test(txt)) throw rechazo("recibo_ya_repartido", "Este pago ya fue repartido.");
+  if (/EmergenciaSoloSalud/.test(txt)) throw rechazo("emergencia_solo_salud", "La emergencia solo sirve para salud.");
   throw e;
 }
 
@@ -84,12 +92,49 @@ export interface OpcionesClienteReal {
   hijo: string;
   beneficiario: string;
   mint: string;
+  /**
+   * Modo demo: `pay` y `emergencyPay` se envían sin simulación previa (skipPreflight).
+   * Si el programa los rechaza, el rechazo queda como transacción fallida en la red
+   * y su firma viaja en `ErrorRemesa.firma`, para abrirla en el explorador.
+   * Cuesta la comisión de la red aunque falle.
+   */
+  rechazosEnCadena?: boolean;
 }
 
 export function crearClienteReal(op: OpcionesClienteReal): Cliente {
   const program = crearPrograma(op.connection, op.billetera);
   const yo = new PublicKey(op.billetera.publicKey);
   const mint = new PublicKey(op.mint);
+
+  /** Firma y envía sin simular; si el programa la rechaza, lanza RechazoEnCadena con firma y logs. */
+  async function enviarSinSimular(armar: { transaction(): Promise<Transaction> }): Promise<string> {
+    const tx = await armar.transaction();
+    const { blockhash, lastValidBlockHeight } = await op.connection.getLatestBlockhash("confirmed");
+    tx.feePayer = yo;
+    tx.recentBlockhash = blockhash;
+    const firmada = await op.billetera.signTransaction(tx);
+    const firma = await op.connection.sendRawTransaction(firmada.serialize(), { skipPreflight: true });
+    // web3.js a veces avisa el fallo devolviendo value.err y a veces lanzándolo tal cual: los dos casos son un rechazo.
+    let fallo: unknown = null;
+    try {
+      fallo = (await op.connection.confirmTransaction({ signature: firma, blockhash, lastValidBlockHeight }, "confirmed")).value.err;
+    } catch (e) {
+      if (e instanceof Error) throw e; // expiró o error de red: no es un rechazo del programa
+      fallo = e;
+    }
+    if (!fallo) return firma;
+    // Los logs dicen qué regla del programa la rechazó. A veces tardan un momento en estar.
+    for (let i = 0; i < 5; i++) {
+      const det = await op.connection.getTransaction(firma, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+      if (det?.meta) throw new RechazoEnCadena(firma, det.meta.logMessages ?? []);
+      await new Promise((r) => setTimeout(r, 800));
+    }
+    throw new RechazoEnCadena(firma, [JSON.stringify(fallo)]);
+  }
+
+  /** pay y emergencyPay: con rechazosEnCadena van sin simular; si no, como siempre. */
+  const enviarPago = (armar: { transaction(): Promise<Transaction>; rpc(): Promise<string> }) =>
+    op.rechazosEnCadena ? enviarSinSimular(armar) : armar.rpc();
   const remesa = pdaRemesa(new PublicKey(op.hijo), new PublicKey(op.beneficiario));
   const boveda = pdaBoveda(remesa);
 
@@ -186,7 +231,8 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
       const recibo = pdaRecibo(remesa, n);
       let firma: string;
       try {
-        firma = await program.methods
+        firma = await enviarPago(
+          program.methods
           .pay(aBN(monto))
           .accountsPartial({
             beneficiario: yo,
@@ -199,8 +245,8 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
             recibo,
             tokenProgram: TOKEN_PROGRAM_ID,
             systemProgram: SystemProgram.programId,
-          })
-          .rpc();
+          }),
+        );
       } catch (e) {
         traducirError(e);
       }
@@ -244,7 +290,8 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
       const recibo = pdaRecibo(remesa, n);
       let firma: string;
       try {
-        firma = await program.methods
+        firma = await enviarPago(
+          program.methods
           .emergencyPay(aBN(monto))
           .accountsPartial({
             beneficiario: yo,
@@ -257,8 +304,8 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
             recibo,
             tokenProgram: TOKEN_PROGRAM_ID,
             systemProgram: SystemProgram.programId,
-          })
-          .rpc();
+          }),
+        );
       } catch (e) {
         traducirError(e);
       }

@@ -81,7 +81,14 @@ export type CodigoError =
   | "emergencia_solo_salud";
 
 export class ErrorRemesa extends Error {
-  constructor(public codigo: CodigoError, mensaje: string) {
+  constructor(
+    public codigo: CodigoError,
+    mensaje: string,
+    /** Firma de la transacción rechazada, si el rechazo quedó en la red (para el explorador). */
+    public firma?: string,
+    /** Código del error tal como lo devuelve el programa, p. ej. "SaldoInsuficiente". */
+    public codigoPrograma?: string,
+  ) {
     super(mensaje);
   }
 }
