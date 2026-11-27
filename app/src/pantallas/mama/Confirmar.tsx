@@ -9,6 +9,8 @@ import { useCarga } from "../../lib/useCarga";
 import { dinero } from "../../lib/formato";
 import { AvisoError, Boton, Monto, Pantalla } from "../../ui";
 import { usePagoEmergencia } from "./Emergencia";
+import Voz from "./Voz";
+import { montoEnPalabras } from "../../lib/voz";
 
 /** Lo que viaja a las pantallas de resultado (montos en texto: el historial no guarda bigint en todos lados). */
 export interface ResultadoPago {
@@ -105,6 +107,16 @@ export default function Confirmar() {
           <div style={{ fontSize: 19, color: "var(--texto-3)" }}>Le quedan {dinero(disponible - monto)} para usar</div>
         )}
       </div>
+      {datos?.c && disponible !== null && (
+        <Voz
+          texto={
+            noAlcanza
+              ? `No le alcanza. Tiene ${montoEnPalabras(disponible)} para usar.` +
+                (conEmergencia ? " Como es de salud, puede pagarlo con la reserva de emergencia." : " No se le cobró nada.")
+              : `Va a pagar ${montoEnPalabras(monto)} en ${datos.c.nombre}. Si está bien, toque el botón verde.`
+          }
+        />
+      )}
       {noAlcanza ? (
         <div className="tarjeta" style={{ borderRadius: 18, padding: "16px 18px", fontSize: 19, lineHeight: 1.45, background: "var(--rechazo-suave)", color: "var(--rechazo-texto)" }}>
           <b>No le alcanza.</b> Tiene {dinero(disponible!)} para usar.

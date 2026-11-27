@@ -13,6 +13,7 @@
     "devnet:setup": "yarn workspace @remesa/scripts setup",
     "demo:reset": "NUEVA=1 yarn workspace @remesa/scripts setup",
     "devnet:usdc": "yarn workspace @remesa/scripts usdc",
-    "devnet:probar": "yarn workspace @remesa/scripts probar"
+    "devnet:probar": "yarn workspace @remesa/scripts probar",
+    "voces": "yarn workspace @remesa/scripts voces"
   }
 }

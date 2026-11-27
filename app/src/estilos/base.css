@@ -715,3 +715,32 @@ button {
 .hoja h3 {
   color: var(--tinta);
 }
+
+/* --- Voz (ElevenLabs): botón para volver a escuchar --- */
+.boton-voz {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-self: center;
+  min-height: 56px;
+  padding: 10px 20px;
+  border: 2px solid var(--pollar);
+  border-radius: 999px;
+  background: var(--pollar-suave);
+  color: var(--pollar);
+  font: inherit;
+  font-size: 19px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.boton-voz small {
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+.boton-voz:focus-visible {
+  outline: 3px solid var(--pollar);
+  outline-offset: 3px;
+}

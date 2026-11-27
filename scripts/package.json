@@ -6,7 +6,8 @@
   "scripts": {
     "setup": "tsx setup-devnet.ts",
     "usdc": "tsx dar-usdc.ts",
-    "probar": "tsx probar-pago.ts"
+    "probar": "tsx probar-pago.ts",
+    "voces": "tsx voces.ts"
   },
   "dependencies": {
     "@remesa/sdk": "0.1.0"

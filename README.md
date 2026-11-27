@@ -21,6 +21,12 @@ Ecuador is dollarized, so USDC is the same money people already use: no exchange
 
 Control happens through transparency and budgets, not through permission for every purchase.
 
+### Voice for the family member (ElevenLabs)
+
+Rosa is an older user, so the app reads each payment out loud with **ElevenLabs text-to-speech** (`eleven_flash_v2_5`, Spanish): before paying (*"Va a pagar cinco dólares con veinte centavos en Coral Hipermercados…"*), after paying (how much is left) and when a payment is rejected (why, and what to do). Amounts are spoken in words, not digits.
+
+The API key never reaches the browser: the app calls `/api/tts`, a Vercel serverless function (`api/tts.ts`) that calls ElevenLabs with `ELEVENLABS_API_KEY`. In local development, the Vite dev server serves the same endpoint. If the voice service is unavailable, the app falls back to the browser's built-in voice, so the flow never goes silent.
+
 ## On-chain program
 
 Anchor 1.1 program, deployed on **devnet**:
@@ -67,6 +73,7 @@ The fee payer of `pay` is a separate signer, so a sponsor can cover rent and fee
 | `sdk/` | The contract between program and app: `types.ts`, a mock client (`mock.ts`) with the same rules, the real devnet client (`client.ts`), the IDL and `devnet.json` with demo addresses |
 | `scripts/` | Devnet setup, test USDC faucet, end-to-end test |
 | `app/` | Web app (Vite + React + TypeScript) with Phantom Connect for Google sign-in |
+| `api/` | Vercel function `/api/tts`: ElevenLabs text-to-speech with the key kept on the server |
 
 The app talks only to `sdk/`, so it was built against the mock first and switched to devnet without changing screens.
 
@@ -94,7 +101,7 @@ yarn devnet:usdc <wallet> <amount> # test USDC for any wallet
 cd app && npm install && npm run dev
 ```
 
-The app reads `VITE_USE_MOCK` (see `.env.example`): `true` runs without devnet.
+The app reads `VITE_USE_MOCK` (see `.env.example`): `true` runs without devnet. For the ElevenLabs voice, put `ELEVENLABS_API_KEY` (and optionally `ELEVENLABS_VOICE_ID`, see `yarn voces`) in `app/.env.local` locally, or in the Vercel project's environment variables.
 
 ## Built during the hackathon
 
