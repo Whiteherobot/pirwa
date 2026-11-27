@@ -306,6 +306,83 @@
       ]
     },
     {
+      "name": "reclassify",
+      "discriminator": [
+        206,
+        26,
+        152,
+        61,
+        98,
+        189,
+        229,
+        234
+      ],
+      "accounts": [
+        {
+          "name": "beneficiario",
+          "signer": true,
+          "relations": [
+            "remesa"
+          ]
+        },
+        {
+          "name": "remesa",
+          "writable": true,
+          "relations": [
+            "recibo"
+          ]
+        },
+        {
+          "name": "recibo",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  99,
+                  105,
+                  98,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "remesa"
+              },
+              {
+                "kind": "account",
+                "path": "recibo.id",
+                "account": "Recibo"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "splits",
+          "type": {
+            "array": [
+              "u64",
+              4
+            ]
+          }
+        },
+        {
+          "name": "factura_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "register_merchant",
       "discriminator": [
         238,
@@ -361,6 +438,42 @@
         {
           "name": "categoria",
           "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "set_bolsillo",
+      "discriminator": [
+        149,
+        2,
+        195,
+        230,
+        151,
+        179,
+        106,
+        43
+      ],
+      "accounts": [
+        {
+          "name": "hijo",
+          "signer": true,
+          "relations": [
+            "remesa"
+          ]
+        },
+        {
+          "name": "remesa",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "categoria",
+          "type": "u8"
+        },
+        {
+          "name": "limite",
+          "type": "u64"
         }
       ]
     }
@@ -441,6 +554,16 @@
       "code": 6006,
       "name": "Desbordamiento",
       "msg": "Desbordamiento aritmético"
+    },
+    {
+      "code": 6007,
+      "name": "SumaNoCuadra",
+      "msg": "La suma de los bolsillos no es igual al pago"
+    },
+    {
+      "code": 6008,
+      "name": "ReciboYaRepartido",
+      "msg": "Este pago ya fue repartido"
     }
   ],
   "types": [

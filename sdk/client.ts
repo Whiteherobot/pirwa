@@ -69,6 +69,10 @@ function traducirError(e: unknown): never {
     throw new ErrorRemesa("comercio_no_registrado", "Este comercio no está registrado. No se le cobró nada.");
   if (/SaldoInsuficiente|insufficient funds/.test(txt))
     throw new ErrorRemesa("saldo_insuficiente", "No alcanza el saldo. No se le cobró nada.");
+  if (/SumaNoCuadra/.test(txt))
+    throw new ErrorRemesa("suma_no_cuadra", "La suma de los bolsillos no es igual al pago.");
+  if (/ReciboYaRepartido/.test(txt))
+    throw new ErrorRemesa("recibo_ya_repartido", "Este pago ya fue repartido.");
   throw e;
 }
 
@@ -212,8 +216,30 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
         .rpc();
     },
 
-    setBolsillo: pendiente("M4: set_bolsillo"),
-    reclassify: pendiente("M4: reclassify"),
+    async setBolsillo(b, limite) {
+      return program.methods
+        .setBolsillo(BOLSILLOS.indexOf(b), aBN(limite))
+        .accountsPartial({ hijo: yo, remesa })
+        .rpc();
+    },
+
+    async reclassify(reciboId, splits, facturaHash) {
+      const partes = BOLSILLOS.map((b) => aBN(splits[b] ?? 0n));
+      const hash = new Array<number>(32).fill(0);
+      if (facturaHash) {
+        if (!/^[0-9a-f]{64}$/i.test(facturaHash)) throw new Error("facturaHash debe ser sha256 en hex (64 caracteres)");
+        for (let i = 0; i < 32; i++) hash[i] = parseInt(facturaHash.slice(i * 2, i * 2 + 2), 16);
+      }
+      try {
+        return await program.methods
+          .reclassify(partes, hash)
+          .accountsPartial({ beneficiario: yo, remesa, recibo: new PublicKey(reciboId) })
+          .rpc();
+      } catch (e) {
+        traducirError(e);
+      }
+    },
+
     emergencyPay: pendiente("M5: emergency_pay"),
     withdraw: pendiente("M5: withdraw"),
   };

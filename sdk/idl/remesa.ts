@@ -312,6 +312,83 @@ export type Remesa = {
       ]
     },
     {
+      "name": "reclassify",
+      "discriminator": [
+        206,
+        26,
+        152,
+        61,
+        98,
+        189,
+        229,
+        234
+      ],
+      "accounts": [
+        {
+          "name": "beneficiario",
+          "signer": true,
+          "relations": [
+            "remesa"
+          ]
+        },
+        {
+          "name": "remesa",
+          "writable": true,
+          "relations": [
+            "recibo"
+          ]
+        },
+        {
+          "name": "recibo",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  99,
+                  105,
+                  98,
+                  111
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "remesa"
+              },
+              {
+                "kind": "account",
+                "path": "recibo.id",
+                "account": "recibo"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "splits",
+          "type": {
+            "array": [
+              "u64",
+              4
+            ]
+          }
+        },
+        {
+          "name": "facturaHash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "registerMerchant",
       "discriminator": [
         238,
@@ -367,6 +444,42 @@ export type Remesa = {
         {
           "name": "categoria",
           "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "setBolsillo",
+      "discriminator": [
+        149,
+        2,
+        195,
+        230,
+        151,
+        179,
+        106,
+        43
+      ],
+      "accounts": [
+        {
+          "name": "hijo",
+          "signer": true,
+          "relations": [
+            "remesa"
+          ]
+        },
+        {
+          "name": "remesa",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "categoria",
+          "type": "u8"
+        },
+        {
+          "name": "limite",
+          "type": "u64"
         }
       ]
     }
@@ -447,6 +560,16 @@ export type Remesa = {
       "code": 6006,
       "name": "desbordamiento",
       "msg": "Desbordamiento aritmético"
+    },
+    {
+      "code": 6007,
+      "name": "sumaNoCuadra",
+      "msg": "La suma de los bolsillos no es igual al pago"
+    },
+    {
+      "code": 6008,
+      "name": "reciboYaRepartido",
+      "msg": "Este pago ya fue repartido"
     }
   ],
   "types": [
