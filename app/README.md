@@ -83,6 +83,15 @@ Después de pagar, "Ver comprobante" abre la transacción en el explorador de de
 - El plazo de 3 días es solo informativo: el programa no lo exige.
 - "Repartir ahora" (después de pagar) abre la hoja de ese recibo: `/mama/pagos?r=<id>`.
 
+## Panel del hijo (A6)
+
+- `/hijo`: saldo de la bóveda, gasto del mes y recibos **en vivo** (`onRecibo`; en devnet es un websocket). Pestañas Recibos · Bolsillos · Familia. Se ve bien en escritorio y en móvil.
+- `/hijo/recibos/:id`: detalle del recibo (por repartir o repartido, factura, enlace al explorador).
+- `/hijo/recargar` (`fund`), `/hijo/reglas` (`setBolsillo`), `/hijo/retirar` (`withdraw`). La pestaña Binance muestra la dirección y el QR de la bóveda, pero en devnet se recarga con Billetera.
+- En devnet el panel se puede **mirar** sin billetera. Para firmar como hijo, la remesa tiene que estar a nombre de esa billetera: hace falta que `setup-devnet` acepte `HIJO=<dirección>` igual que `BENEFICIARIO`.
+- Demo en mock: con `npm run dev`, desde la consola del navegador `__clienteMock.pay("<wallet comercio>", 5_200_000n)` simula a Rosa pagando mientras se muestra el panel. No existe en el build de producción.
+- Fuera del MVP: "Crear encargo", "Nuevo bolsillo" (el programa tiene 4 bolsillos fijos), "Pedido de Rosa" y "Pausar pagos".
+
 ## Orden de trabajo
 
 A1 Pollar login de prueba · A2 esqueleto · A3 pantallas de la mamá · A4 login real en devnet · A5 Mis pagos y repartir · A6 hijo · A7 comercio.
