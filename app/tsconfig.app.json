@@ -11,10 +11,16 @@
     /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
+    "resolveJsonModule": true,
+    "paths": {
+      "@sdk": ["../sdk/index.ts"],
+      "@anchor-lang/core": ["./node_modules/@anchor-lang/core"],
+      "@solana/web3.js": ["./node_modules/@solana/web3.js"],
+      "@solana/spl-token": ["./node_modules/@solana/spl-token"]
+    },
 
     /* Linting */
     "noUnusedLocals": true,
