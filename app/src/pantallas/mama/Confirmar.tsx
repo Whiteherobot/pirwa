@@ -18,6 +18,7 @@ export interface ResultadoPago {
   quedan?: string;
   emergencia?: boolean;
   firma?: string;
+  reciboId?: string;
   codigo?: string;
   mensaje?: string;
 }
@@ -72,7 +73,7 @@ export default function Confirmar() {
       const remesa = await cliente.getRemesa();
       ir("/mama/pagado", {
         replace: true,
-        state: { ...base, quedan: remesa.total.toString(), firma: recibo.firma } satisfies ResultadoPago,
+        state: { ...base, quedan: remesa.total.toString(), firma: recibo.firma, reciboId: recibo.id } satisfies ResultadoPago,
       });
     } catch (e) {
       if (e instanceof ErrorRemesa) {
