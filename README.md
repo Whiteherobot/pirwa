@@ -25,15 +25,24 @@ Proyecto para la Dev3pack Global Hackathon (27–29 nov 2026).
 anchor build
 cargo test
 
-# sdk simulado
-cd sdk && yarn install && yarn test
+# dependencias de TypeScript (sdk y scripts)
+yarn install
+yarn test:sdk          # pruebas del cliente simulado
+
+# devnet
+anchor deploy          # publica el programa (Anchor.toml apunta a devnet)
+yarn devnet:setup      # USDC de prueba, comercios y remesa de la demo → sdk/devnet.json
+yarn devnet:probar     # pago real de punta a punta + rechazo de tienda no registrada
+yarn devnet:usdc <wallet> <monto>   # USDC de prueba para cualquier wallet
 ```
 
 La app arranca con `VITE_USE_MOCK=true` (ver `.env.example`) y funciona sin devnet.
 
 ## Program ID (devnet)
 
-Pendiente de deploy.
+`DvBiRTrsjyuRaiHPrfiSyJQS64qjNDVPu3Zef16xH9BL`
+
+[Ver en el explorador](https://explorer.solana.com/address/DvBiRTrsjyuRaiHPrfiSyJQS64qjNDVPu3Zef16xH9BL?cluster=devnet)
 
 ## Licencia
 

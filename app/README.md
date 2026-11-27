@@ -7,20 +7,40 @@ Pantallas y estilos: https://claude.ai/artifact/MC5iZPhNE9p7RM6GcQw1TF
 ## Cómo usar el sdk
 
 ```ts
-import { crearCliente, usd, aDolares } from "../sdk";
+import { Connection } from "@solana/web3.js";
+import { crearCliente, DEVNET, usd, aDolares } from "../sdk";
 
-const cliente = crearCliente({ usarMock: import.meta.env.VITE_USE_MOCK === "true" });
+// Mientras armas pantallas: datos simulados
+const cliente = crearCliente({ usarMock: true });
 
-const remesa = await cliente.getRemesa();      // saldo y bolsillos
-const recibo = await cliente.pay(comercio, usd(5.2));  // estado "por_repartir"
-await cliente.reclassify(recibo.id, { escuela: usd(2.5), salud: usd(1.2), comida: usd(1.5) });
-const dejar = cliente.onRecibo((r) => console.log("nuevo recibo", r)); // panel del hijo
+// Contra el programa real en devnet (ya desplegado)
+const real = crearCliente({
+  usarMock: false,
+  connection: new Connection(DEVNET.rpc, "confirmed"),
+  billetera,                       // Pollar o Phantom: { publicKey, signTransaction }
+  hijo: DEVNET.hijo,
+  beneficiario: DEVNET.beneficiario,
+  mint: DEVNET.mint,
+});
+
+const remesa = await cliente.getRemesa();                 // saldo y bolsillos
+const recibo = await cliente.pay(comercio, usd(5.2));     // estado "por_repartir"
+const dejar = cliente.onRecibo((r) => console.log(r));    // panel del hijo, en vivo
 ```
 
 - Montos en micro-USDC (`bigint`): usa `usd(5.2)` para crear y `aDolares(m)` para mostrar.
 - Los errores llegan como `ErrorRemesa` con `codigo` (por ejemplo `comercio_no_registrado`). Muestra el `message`, ya está escrito para la mamá.
-- Comercios de prueba en el mock: `COMERCIOS_DEMO` (farmacia, Coral, escuela). Sus direcciones sirven para generar QR de prueba.
-- La billetera (Pollar o Phantom) va detrás de la interfaz `Billetera` de `sdk/types.ts`.
+- `DEVNET.comercios` trae Farmacia Don Bosco, Coral y Escuela San José con su `wallet`. El QR del comercio lleva esa wallet y el monto; la app llama a `pay(wallet, monto)`.
+- `DEVNET.tiendaNoRegistrada` sirve para mostrar el rechazo en la demo.
+- En el cliente real ya funcionan: `getRemesa`, `listRecibos`, `onRecibo`, `getComercio`, `fund`, `pay`, `registerMerchant`. Los demás (`reclassify`, `setBolsillo`, `emergencyPay`, `withdraw`) llegan en M4 y M5; mientras tanto úsalos con el mock.
+
+## En el navegador
+
+Anchor usa `Buffer` de Node. En Vite agrega `vite-plugin-node-polyfills` (o define `globalThis.Buffer` con el paquete `buffer`) antes de crear el cliente real.
+
+## Wallet de la mamá con Pollar
+
+Cuando tengas la dirección de la wallet que crea Pollar al entrar con Google, pásala a Michi. Él corre `BENEFICIARIO=<dirección> yarn devnet:setup` y la remesa de la demo queda a nombre de esa wallet. Para darle USDC de prueba a cualquier wallet: `yarn devnet:usdc <dirección> <monto>`.
 
 ## Orden de trabajo
 
