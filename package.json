@@ -11,6 +11,7 @@
   "scripts": {
     "test:sdk": "yarn workspace @remesa/sdk test",
     "devnet:setup": "yarn workspace @remesa/scripts setup",
+    "demo:reset": "NUEVA=1 yarn workspace @remesa/scripts setup",
     "devnet:usdc": "yarn workspace @remesa/scripts usdc",
     "devnet:probar": "yarn workspace @remesa/scripts probar"
   }

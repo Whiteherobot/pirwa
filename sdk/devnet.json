@@ -2,10 +2,10 @@
   "rpc": "https://api.devnet.solana.com",
   "programId": "DvBiRTrsjyuRaiHPrfiSyJQS64qjNDVPu3Zef16xH9BL",
   "mint": "Cpubacg4MnBiWsDXFN6woF8zcoz1gtU1WHk7eCQ7Vtcz",
-  "hijo": "277Qy34Yj7DTKxDJwMm63Z7SXP3Mg9u5CvakokMB7uD6",
+  "hijo": "5Fay7v8o1wqQ1Rh37zrwf1nTMBL1bacDSujXR73Fknbo",
   "beneficiario": "DePKkoEfJEnt5Vb929hPTp9XstuXZyaGGC87yRsKTykv",
-  "remesa": "FJUwKgF3Pbi19erEvzi5eS52A2c6pLDmBGWt4c6QAD1g",
-  "boveda": "9APS1aq954n1noh38s9irbbose4xqrw3fnmpcskz5DGE",
+  "remesa": "7F9xyHK6zykaRN7uV9Sb18ES9YuTzuZWnunzQgQ4Qpqp",
+  "boveda": "GKWBDYYKyx1ZgkZcKbuuhaDGNyntz8VNxhMiWgZP9GAx",
   "comercios": [
     {
       "nombre": "Farmacia Don Bosco",
