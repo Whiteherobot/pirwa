@@ -26,3 +26,10 @@ export const ESCANEOS_DEMO: { texto: string; cobro: Cobro }[] = [
 ];
 
 export const FARMACIA_CERCA = farmacia;
+
+/** El comercio con el que entra el rol "comercio" en la demo (la farmacia). En devnet
+ *  trae también su cuenta de USDC para leer el saldo. */
+export const MI_COMERCIO = {
+  ...farmacia,
+  token: USAR_MOCK ? null : (DEVNET.comercios.find((c) => c.wallet === farmacia.wallet)?.token ?? null),
+};
