@@ -2,8 +2,18 @@ use anchor_lang::prelude::*;
 
 #[error_code]
 pub enum ErrorCode {
-    #[msg("Only the counter authority can update this counter")]
-    Unauthorized,
-    #[msg("Counter has reached the maximum value")]
-    CounterOverflow,
+    #[msg("Este comercio no está registrado")]
+    ComercioNoRegistrado,
+    #[msg("No alcanza el saldo")]
+    SaldoInsuficiente,
+    #[msg("El monto debe ser mayor que cero")]
+    MontoInvalido,
+    #[msg("Categoría inválida")]
+    CategoriaInvalida,
+    #[msg("El nombre es demasiado largo")]
+    NombreMuyLargo,
+    #[msg("La reserva de emergencia no puede superar el saldo")]
+    EmergenciaInvalida,
+    #[msg("Desbordamiento aritmético")]
+    Desbordamiento,
 }
