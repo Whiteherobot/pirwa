@@ -8,7 +8,7 @@ import { crearClienteMock } from "./mock";
 import { crearClienteReal, type OpcionesClienteReal } from "./client";
 
 export * from "./types";
-export { COMERCIOS_DEMO } from "./mock";
+export { COMERCIOS_DEMO, reiniciarMock } from "./mock";
 export { crearClienteReal, pdaRemesa, pdaComercio, PROGRAM_ID } from "./client";
 export { default as DEVNET } from "./devnet.json" with { type: "json" };
 
