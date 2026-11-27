@@ -67,9 +67,17 @@ const previo = fs.existsSync(SALIDA) ? JSON.parse(fs.readFileSync(SALIDA, "utf8"
 async function main() {
   console.log("Pagador:", pagador.publicKey.toBase58(), (await connection.getBalance(pagador.publicKey)) / LAMPORTS_PER_SOL, "SOL");
 
+  // NUEVA=1 empieza una remesa limpia: guarda la wallet del hijo anterior y crea otra,
+  // así la PDA de la remesa es nueva y los bolsillos arrancan en cero.
+  const archivoHijo = path.join(CLAVES, "hijo.json");
+  if (process.env.NUEVA && fs.existsSync(archivoHijo)) {
+    fs.renameSync(archivoHijo, path.join(CLAVES, `hijo-${Date.now()}.json`));
+    console.log("Remesa nueva: wallet de hijo nueva");
+  }
   const hijo = clave("hijo");
-  // BENEFICIARIO=<dirección> usa la wallet de la mamá que crea Pollar en vez de la de prueba.
-  const mama = { publicKey: process.env.BENEFICIARIO ? new PublicKey(process.env.BENEFICIARIO) : clave("mama").publicKey };
+  // BENEFICIARIO=<dirección> usa la wallet real de la mamá (Phantom) en vez de la de prueba.
+  const mamaKp = process.env.BENEFICIARIO ? null : clave("mama");
+  const mama = { publicKey: mamaKp ? mamaKp.publicKey : new PublicKey(process.env.BENEFICIARIO!) };
   const comercios: { nombre: string; categoria: Bolsillo; kp: Keypair }[] = [
     { nombre: "Farmacia Don Bosco", categoria: "salud", kp: clave("farmacia") },
     { nombre: "Coral Hipermercados", categoria: "comida", kp: clave("coral") },
@@ -150,6 +158,24 @@ async function main() {
     });
     console.log("Recargando 380 USDC…");
     await clienteHijo.fund(usd(380));
+
+    // Historia de la demo: ayer Rosa pagó 12 en la farmacia y ya lo repartió a salud.
+    // Así el total arranca en 368, como en las pantallas.
+    if (mamaKp) {
+      console.log("Pago previo de la demo: 12 en Farmacia Don Bosco, repartido a salud…");
+      const clienteMama = crearClienteReal({
+        connection,
+        billetera: billeteraDesdeKeypair(mamaKp),
+        hijo: hijo.publicKey.toBase58(),
+        beneficiario: mama.publicKey.toBase58(),
+        mint: mint.toBase58(),
+      });
+      const previoPago = await clienteMama.pay(comercios[0].kp.publicKey.toBase58(), usd(12));
+      await pausa(800);
+      await clienteMama.reclassify(previoPago.id, { salud: usd(12) });
+    } else {
+      console.log("Con BENEFICIARIO no se hace el pago previo de 12: la mamá firma desde su propia wallet.");
+    }
   }
 
   const salida = {
