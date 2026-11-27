@@ -8,6 +8,7 @@ import { useSesion } from "../../lib/sesion";
 import { useCarga } from "../../lib/useCarga";
 import { dinero } from "../../lib/formato";
 import { AvisoError, Boton, Monto, Pantalla } from "../../ui";
+import { usePagoEmergencia } from "./Emergencia";
 
 /** Lo que viaja a las pantallas de resultado (montos en texto: el historial no guarda bigint en todos lados). */
 export interface ResultadoPago {
@@ -50,6 +51,8 @@ export default function Confirmar() {
     [cliente, comercio],
   );
 
+  const emergencia = usePagoEmergencia();
+
   if (!comercio || monto <= 0n) return <Navigate to="/mama" replace />;
 
   const base: ResultadoPago = { comercio, nombre: datos?.c?.nombre ?? "Este comercio", categoria: datos?.c?.categoria, monto: monto.toString() };
@@ -73,7 +76,7 @@ export default function Confirmar() {
       const remesa = await cliente.getRemesa();
       ir("/mama/pagado", {
         replace: true,
-        state: { ...base, quedan: remesa.total.toString(), firma: recibo.firma, reciboId: recibo.id } satisfies ResultadoPago,
+        state: { ...base, quedan: (remesa.total - remesa.emergencia).toString(), firma: recibo.firma, reciboId: recibo.id } satisfies ResultadoPago,
       });
     } catch (e) {
       if (e instanceof ErrorRemesa) {
@@ -86,6 +89,11 @@ export default function Confirmar() {
     }
   };
 
+  // Lo que puede gastar: el total menos la reserva de emergencia (así lo revisa el programa).
+  const disponible = datos ? datos.remesa.total - datos.remesa.emergencia : null;
+  const noAlcanza = disponible !== null && monto > disponible;
+  const conEmergencia = noAlcanza && datos?.c?.categoria === "salud" && datos.remesa.emergencia >= monto;
+
   return (
     <Pantalla>
       <div style={{ fontSize: 22, fontWeight: 600 }}>¿Pagar esto?</div>
@@ -93,23 +101,42 @@ export default function Confirmar() {
       <div className="tarjeta" style={{ borderRadius: 24, padding: "30px 20px", textAlign: "center", display: "grid", gap: 8 }}>
         <div style={{ fontSize: 22, fontWeight: 700 }}>{datos?.c?.nombre ?? "…"}</div>
         <Monto valor={monto} tam="xxl" />
-        {datos && (
-          <div style={{ fontSize: 18, color: "var(--texto-3)" }}>
-            Le quedan {dinero(datos.remesa.total > monto ? datos.remesa.total - monto : 0n)} después
-          </div>
+        {disponible !== null && !noAlcanza && (
+          <div style={{ fontSize: 19, color: "var(--texto-3)" }}>Le quedan {dinero(disponible - monto)} para usar</div>
         )}
       </div>
-      <div className="tarjeta" style={{ borderRadius: 18, padding: "16px 18px", fontSize: 18, lineHeight: 1.45, color: "var(--texto-3)" }}>
-        No tiene que elegir nada ahora. <b style={{ color: "var(--tinta)" }}>En casa puede decir para qué fue</b> desde "Mis pagos".
-      </div>
-      <div style={{ fontSize: 16, color: "var(--pollar)" }}>Sin comisión</div>
-      <AvisoError error={error} />
+      {noAlcanza ? (
+        <div className="tarjeta" style={{ borderRadius: 18, padding: "16px 18px", fontSize: 19, lineHeight: 1.45, background: "var(--rechazo-suave)", color: "var(--rechazo-texto)" }}>
+          <b>No le alcanza.</b> Tiene {dinero(disponible!)} para usar.
+          {conEmergencia ? " Como es de salud, puede pagarlo con la reserva de emergencia." : " No se le cobró nada."}
+        </div>
+      ) : (
+        <>
+          <div className="tarjeta" style={{ borderRadius: 18, padding: "16px 18px", fontSize: 19, lineHeight: 1.45, color: "var(--texto-3)" }}>
+            No tiene que elegir nada ahora. <b style={{ color: "var(--tinta)" }}>En casa puede decir para qué fue</b> desde "Mis pagos".
+          </div>
+          <div style={{ fontSize: 18, color: "var(--texto-3)" }}>Comisión de la red: menos de un centavo</div>
+        </>
+      )}
+      <AvisoError error={error ?? emergencia.error} />
       <div style={{ marginTop: "auto", display: "grid", gap: 12 }}>
-        <Boton variante="confirmar" disabled={!datos || pagando} onClick={pagar}>
-          {pagando ? "Pagando…" : `Pagar ${dinero(monto)}`}
-        </Boton>
-        <Boton variante="borde" disabled={pagando} onClick={() => ir("/mama", { replace: true })}>
-          No, cancelar
+        {!noAlcanza && (
+          <Boton variante="confirmar" disabled={!datos || pagando} onClick={pagar}>
+            {pagando ? "Pagando…" : `Pagar ${dinero(monto)}`}
+          </Boton>
+        )}
+        {conEmergencia && (
+          <Boton
+            variante="peligro"
+            style={{ minHeight: 72, fontSize: 22, borderRadius: 20 }}
+            disabled={emergencia.pagando}
+            onClick={() => emergencia.pagar({ ...base, nombre: datos!.c!.nombre })}
+          >
+            {emergencia.pagando ? "Pagando…" : `Pagar ${dinero(monto)} con emergencia`}
+          </Boton>
+        )}
+        <Boton variante="borde" disabled={pagando || emergencia.pagando} onClick={() => ir("/mama", { replace: true })}>
+          {noAlcanza ? "Volver al inicio" : "No, cancelar"}
         </Boton>
       </div>
     </Pantalla>

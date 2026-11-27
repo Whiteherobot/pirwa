@@ -1,8 +1,10 @@
 // Entrada de la demo: elegir desde qué lado se mira la app.
 // Los logins de verdad (Google / Phantom) llegan en A3, A4 y A6.
 
+import { useState } from "react";
 import { useNavigate } from "react-router";
-import { Boton, Chip, Pantalla } from "../ui";
+import { reiniciarMock } from "@sdk";
+import { Boton, Chip, Logo, Pantalla } from "../ui";
 import { USAR_MOCK, useSesion, type Rol } from "../lib/sesion";
 
 const ROLES: { rol: Rol; titulo: string; detalle: string }[] = [
@@ -14,10 +16,11 @@ const ROLES: { rol: Rol; titulo: string; detalle: string }[] = [
 export default function ElegirRol() {
   const { entrar } = useSesion();
   const ir = useNavigate();
+  const [reiniciado, setReiniciado] = useState(false);
 
   return (
     <Pantalla>
-      <h1 className="pantalla__titulo">encargo</h1>
+      <Logo tam={34} />
       <p className="texto-2">Cuida a los tuyos desde lejos.</p>
       <Chip tipo={USAR_MOCK ? "dinero" : "exito"}>{USAR_MOCK ? "Datos de prueba" : "Red de prueba de Solana"}</Chip>
       {ROLES.map((r) => (
@@ -37,6 +40,19 @@ export default function ElegirRol() {
           </span>
         </Boton>
       ))}
+      {USAR_MOCK && (
+        <button
+          type="button"
+          className="salir"
+          style={{ alignSelf: "center", marginTop: "auto", fontSize: 15 }}
+          onClick={() => {
+            reiniciarMock();
+            setReiniciado(true);
+          }}
+        >
+          {reiniciado ? "Datos de la demo reiniciados" : "Reiniciar demo"}
+        </button>
+      )}
     </Pantalla>
   );
 }

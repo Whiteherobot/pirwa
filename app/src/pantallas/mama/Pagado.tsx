@@ -18,7 +18,7 @@ export default function Pagado() {
         <h1 className="pantalla__titulo" style={{ fontSize: 40, color: "var(--exito-texto)" }}>
           Listo, pagado
         </h1>
-        <div className="monto" style={{ fontSize: 56 }}>
+        <div className="monto monto-pagado">
           {dinero(BigInt(r.monto))}
         </div>
         <div style={{ fontSize: 21 }}>a {r.nombre}</div>
@@ -37,7 +37,7 @@ export default function Pagado() {
             href={`https://explorer.solana.com/tx/${r.firma}?cluster=devnet`}
             target="_blank"
             rel="noreferrer"
-            style={{ fontSize: 16, color: "var(--exito-texto)" }}
+            style={{ fontSize: 18, color: "var(--exito-texto)" }}
           >
             Ver comprobante · <span className="direccion">{recortar(r.firma)}</span>
           </a>
@@ -45,7 +45,7 @@ export default function Pagado() {
       </div>
       {r.quedan && (
         <div className="fila" style={{ background: "#fff", borderRadius: 18, padding: "16px 18px", fontSize: 19 }}>
-          <span>Le quedan</span>
+          <span>Le queda para usar</span>
           <b className="monto" style={{ fontSize: 26, color: "var(--dinero)" }}>
             {dinero(BigInt(r.quedan))}
           </b>

@@ -4,8 +4,15 @@ import { Link, useNavigate } from "react-router";
 import { BOLSILLOS } from "@sdk";
 import { useSesion } from "../../lib/sesion";
 import { useCarga } from "../../lib/useCarga";
-import { FARMACIA_CERCA } from "../../lib/demo";
+import { COMERCIOS } from "../../lib/demo";
+import { dinero } from "../../lib/formato";
 import { AvisoError, Bolsillo, Boton, Iconos, Monto, Tarjeta } from "../../ui";
+
+// "Coral Hipermercados, Farmacia Don Bosco +1": los dos primeros y cuántos más.
+const CERCA = [...COMERCIOS]
+  .sort((a, b) => (a.categoria === "comida" ? -1 : b.categoria === "comida" ? 1 : 0))
+  .map((c) => c.nombre)
+  .reduce((txt, n, i, l) => (i < 2 ? (i ? `${txt}, ${n}` : n) : i === l.length - 1 ? `${txt} +${l.length - 2}` : txt), "");
 
 function saludo() {
   const h = new Date().getHours();
@@ -29,7 +36,7 @@ export default function InicioMama() {
         <div className="texto-familia">
           {saludo()}, <b>Rosa</b>
         </div>
-        <Boton variante="peligro" style={{ width: "auto", minHeight: 44 }} onClick={() => ir("/mama/emergencia")}>
+        <Boton variante="peligro" style={{ width: "auto", minHeight: 48, fontSize: 18 }} onClick={() => ir("/mama/emergencia")}>
           {Iconos.emergencia}
           Emergencia
         </Boton>
@@ -40,8 +47,11 @@ export default function InicioMama() {
       {datos && (
         <>
           <Tarjeta>
-            <div style={{ fontSize: 18, color: "var(--texto-3)" }}>Tiene en total</div>
-            <Monto valor={datos.remesa.total} tam="xl" />
+            <div style={{ fontSize: 18, color: "var(--texto-3)" }}>Tiene para usar</div>
+            <Monto valor={datos.remesa.total - datos.remesa.emergencia} tam="xl" />
+            <div className="texto-mama" style={{ color: "var(--texto-3)" }}>
+              más {dinero(datos.remesa.emergencia)} de emergencia
+            </div>
             <div className="bolsillos">
               {BOLSILLOS.map((b) => {
                 const { limite, gastado } = datos.remesa.bolsillos[b];
@@ -60,7 +70,7 @@ export default function InicioMama() {
                 borderRadius: 14,
                 padding: "12px 14px",
                 color: "var(--dinero-texto)",
-                fontSize: 17,
+                fontSize: 18,
                 fontWeight: 600,
                 textDecoration: "none",
               }}
@@ -79,22 +89,8 @@ export default function InicioMama() {
         Pagar con QR
       </Boton>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
-        <Boton variante="secundario" className="boton--grande" onClick={() => ir("/mama/efectivo")}>
-          <span style={{ color: "var(--dinero)" }}>{Iconos.efectivo}</span>
-          Efectivo
-        </Boton>
-        <Boton variante="secundario" className="boton--grande" onClick={() => ir("/mama/pedir")}>
-          <span style={{ color: "var(--accion)" }}>{Iconos.pedir}</span>
-          Pedir a Diego
-        </Boton>
-      </div>
-
-      <div className="tarjeta fila" style={{ borderRadius: 18, padding: "12px 16px" }}>
-        <span>
-          <b>Aceptan cerca:</b> {FARMACIA_CERCA.nombre}
-        </span>
-        <span className="texto-2">24 h</span>
+      <div className="tarjeta texto-mama" style={{ borderRadius: 18, padding: "12px 16px" }}>
+        <b>Aceptan cerca:</b> {CERCA}
       </div>
     </>
   );

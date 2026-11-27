@@ -3,7 +3,7 @@ import { SesionProvider } from "./lib/sesion";
 import { ProveedorPhantom, RUTA_VUELTA } from "./wallet/phantom";
 import Volver from "./pantallas/Volver";
 import { Iconos } from "./ui";
-import { ConPestanas, GuardiaRol, Pendiente } from "./pantallas/comun";
+import { ConPestanas, GuardiaRol } from "./pantallas/comun";
 import ElegirRol from "./pantallas/ElegirRol";
 import InicioMama from "./pantallas/mama/Inicio";
 import EntrarMama from "./pantallas/mama/Entrar";
@@ -13,6 +13,7 @@ import Pagado from "./pantallas/mama/Pagado";
 import NoSePudo from "./pantallas/mama/NoSePudo";
 import MisPagos from "./pantallas/mama/MisPagos";
 import PanelHijo from "./pantallas/hijo/Panel";
+import Emergencia from "./pantallas/mama/Emergencia";
 import { Cobrar, Recibido, RetirarBanco } from "./pantallas/comercio/Comercio";
 import EntrarHijo from "./pantallas/hijo/Entrar";
 import { DetalleRecibo, RecibosHijo } from "./pantallas/hijo/Recibos";
@@ -33,17 +34,13 @@ const router = createBrowserRouter([
             pestanas={[
               { a: "/mama", texto: "Inicio", icono: Iconos.inicio },
               { a: "/mama/pagos", texto: "Mis pagos", icono: Iconos.pagos },
-              { a: "/mama/ayuda", texto: "Ayuda", icono: Iconos.ayuda },
             ]}
           />
         ),
         children: [
           { index: true, element: <InicioMama /> },
           { path: "pagos", element: <MisPagos /> },
-          { path: "ayuda", element: <Pendiente titulo="Ayuda" tarea="una fase posterior" /> },
-          { path: "emergencia", element: <Pendiente titulo="Emergencia 24 h" tarea="una fase posterior" /> },
-          { path: "efectivo", element: <Pendiente titulo="Efectivo" tarea="una fase posterior" /> },
-          { path: "pedir", element: <Pendiente titulo="Pedirle más a Diego" tarea="una fase posterior" /> },
+          { path: "emergencia", element: <Emergencia /> },
         ],
       },
       // Pantalla completa, sin pestañas

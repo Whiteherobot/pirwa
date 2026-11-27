@@ -50,12 +50,9 @@ function Formulario({
   alGuardar: () => void;
 }) {
   const { cliente } = useSesion();
-  // Arranca con todo en el bolsillo sugerido del comercio (o en Libre).
-  const [textos, setTextos] = useState<Record<Bolsillo, string>>(() => {
-    const t = { salud: "", escuela: "", comida: "", libre: "" };
-    t[sugerido ?? "libre"] = aTexto(recibo.monto);
-    return t;
-  });
+  // Arranca en 0: ella escribe cuánto fue para cada cosa. Si fue todo para una sola,
+  // está el atajo "¿Fue todo para…? Sí" en Mis pagos.
+  const [textos, setTextos] = useState<Record<Bolsillo, string>>({ salud: "", escuela: "", comida: "", libre: "" });
   const [factura, setFactura] = useState<{ nombre: string; hash: string } | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -94,6 +91,15 @@ function Formulario({
         </b>
       </div>
 
+      {sugerido && (
+        <Boton
+          variante="secundario"
+          style={{ minHeight: 48, fontSize: 18 }}
+          onClick={() => setTextos({ salud: "", escuela: "", comida: "", libre: "", [sugerido]: aTexto(recibo.monto) })}
+        >
+          Todo para {NOMBRE_BOLSILLO[sugerido].toLowerCase()}
+        </Boton>
+      )}
       <div className="reparto">
         {BOLSILLOS.map((b) => (
           <label key={b} style={{ display: "contents" }}>
