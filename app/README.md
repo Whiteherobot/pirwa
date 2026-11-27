@@ -53,6 +53,7 @@ cd app && npm install && npm run dev   # http://localhost:5173
 - `src/lib/sesion.tsx`: rol, billetera y `Cliente`. Las pantallas usan `useSesion()` y no saben si es mock o devnet. En mock hay un solo cliente para toda la app: lo que paga la mamá lo ve el hijo.
 - `src/wallet/`: `phantom.ts` (adaptador real), `billetera.ts` (mock y solo lectura).
 - `src/estilos/tokens.css`: colores, fuentes y radios del diseño. `src/ui/`: Botón, Tarjeta, Monto, Bolsillo, BarraLimite, Chip, Direccion, TabBar, Hoja.
+- QR de cobro (`src/lib/qr.ts`): formato Solana Pay `solana:<wallet del comercio>?amount=5.20`. Solo dirección + monto. La mamá lo lee con la cámara (jsQR) o con "Simular escaneo (demo)", y la app llama a `pay()`.
 - `src/lib/formato.ts`: `dinero(m)` → `$1.240,50`, `leerMonto("5,20")` → `5200000n`, `recortar(dir)`.
 - La app usa npm y fija `@solana/web3.js` 1.98.0 (igual que el workspace). Los paquetes que importa `../sdk` se resuelven desde `app/node_modules` (`resolve.dedupe` en Vite y `paths` en tsconfig).
 

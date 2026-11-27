@@ -1,64 +1,90 @@
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { SesionProvider } from "./lib/sesion";
 import { Iconos } from "./ui";
-import { MarcoRol, Pendiente } from "./pantallas/comun";
+import { ConPestanas, GuardiaRol, Pendiente } from "./pantallas/comun";
 import ElegirRol from "./pantallas/ElegirRol";
 import InicioMama from "./pantallas/mama/Inicio";
+import EntrarMama from "./pantallas/mama/Entrar";
+import Escanear from "./pantallas/mama/Escanear";
+import Confirmar from "./pantallas/mama/Confirmar";
+import Pagado from "./pantallas/mama/Pagado";
+import NoSePudo from "./pantallas/mama/NoSePudo";
 import PanelHijo from "./pantallas/hijo/Panel";
 
 const router = createBrowserRouter([
   { path: "/", element: <ElegirRol /> },
+  { path: "/mama/entrar", element: <EntrarMama /> },
   {
     path: "/mama",
-    element: (
-      <MarcoRol
-        rol="mama"
-        pestanas={[
-          { a: "/mama", texto: "Inicio", icono: Iconos.inicio },
-          { a: "/mama/pagos", texto: "Mis pagos", icono: Iconos.pagos },
-          { a: "/mama/ayuda", texto: "Ayuda", icono: Iconos.ayuda },
-        ]}
-      />
-    ),
+    element: <GuardiaRol rol="mama" />,
     children: [
-      { index: true, element: <InicioMama /> },
-      { path: "pagos", element: <Pendiente titulo="Mis pagos" tarea="A5" /> },
-      { path: "ayuda", element: <Pendiente titulo="Ayuda" tarea="una fase posterior" /> },
+      {
+        element: (
+          <ConPestanas
+            pestanas={[
+              { a: "/mama", texto: "Inicio", icono: Iconos.inicio },
+              { a: "/mama/pagos", texto: "Mis pagos", icono: Iconos.pagos },
+              { a: "/mama/ayuda", texto: "Ayuda", icono: Iconos.ayuda },
+            ]}
+          />
+        ),
+        children: [
+          { index: true, element: <InicioMama /> },
+          { path: "pagos", element: <Pendiente titulo="Mis pagos" tarea="A5" /> },
+          { path: "ayuda", element: <Pendiente titulo="Ayuda" tarea="una fase posterior" /> },
+          { path: "emergencia", element: <Pendiente titulo="Emergencia 24 h" tarea="una fase posterior" /> },
+          { path: "efectivo", element: <Pendiente titulo="Efectivo" tarea="una fase posterior" /> },
+          { path: "pedir", element: <Pendiente titulo="Pedirle más a Diego" tarea="una fase posterior" /> },
+        ],
+      },
+      // Pantalla completa, sin pestañas
+      { path: "escanear", element: <Escanear /> },
+      { path: "pagar", element: <Confirmar /> },
+      { path: "pagado", element: <Pagado /> },
+      { path: "no-se-pudo", element: <NoSePudo /> },
     ],
   },
   {
     path: "/hijo",
-    element: (
-      <MarcoRol
-        rol="hijo"
-        ancha
-        pestanas={[
-          { a: "/hijo", texto: "Inicio", icono: Iconos.inicio },
-          { a: "/hijo/comercios", texto: "Reglas", icono: Iconos.comercios },
-          { a: "/hijo/recibos", texto: "Recibos", icono: Iconos.recibos },
-        ]}
-      />
-    ),
+    element: <GuardiaRol rol="hijo" />,
     children: [
-      { index: true, element: <PanelHijo /> },
-      { path: "comercios", element: <Pendiente titulo="Reglas de la plata" tarea="A6" /> },
-      { path: "recibos", element: <Pendiente titulo="Recibos" tarea="A6" /> },
+      {
+        element: (
+          <ConPestanas
+            ancha
+            pestanas={[
+              { a: "/hijo", texto: "Inicio", icono: Iconos.inicio },
+              { a: "/hijo/comercios", texto: "Reglas", icono: Iconos.comercios },
+              { a: "/hijo/recibos", texto: "Recibos", icono: Iconos.recibos },
+            ]}
+          />
+        ),
+        children: [
+          { index: true, element: <PanelHijo /> },
+          { path: "comercios", element: <Pendiente titulo="Reglas de la plata" tarea="A6" /> },
+          { path: "recibos", element: <Pendiente titulo="Recibos" tarea="A6" /> },
+        ],
+      },
     ],
   },
   {
     path: "/comercio",
-    element: (
-      <MarcoRol
-        rol="comercio"
-        pestanas={[
-          { a: "/comercio", texto: "Cobrar", icono: Iconos.cobrar },
-          { a: "/comercio/retirar", texto: "Retirar", icono: Iconos.banco },
-        ]}
-      />
-    ),
+    element: <GuardiaRol rol="comercio" />,
     children: [
-      { index: true, element: <Pendiente titulo="Cobrar con QR" tarea="A7" /> },
-      { path: "retirar", element: <Pendiente titulo="Retirar a banco" tarea="A7" /> },
+      {
+        element: (
+          <ConPestanas
+            pestanas={[
+              { a: "/comercio", texto: "Cobrar", icono: Iconos.cobrar },
+              { a: "/comercio/retirar", texto: "Retirar", icono: Iconos.banco },
+            ]}
+          />
+        ),
+        children: [
+          { index: true, element: <Pendiente titulo="Cobrar con QR" tarea="A7" /> },
+          { path: "retirar", element: <Pendiente titulo="Retirar a banco" tarea="A7" /> },
+        ],
+      },
     ],
   },
   { path: "*", element: <Navigate to="/" replace /> },
