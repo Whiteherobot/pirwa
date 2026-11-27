@@ -35,7 +35,7 @@ const PASOS: { lado: Lado; titulo: string; detalle: string }[] = [
 
 const LADOS: Record<Lado, { nombre: string; lugar: string; ruta: string }> = {
   hijo: { nombre: "Diego", lugar: "Nueva York", ruta: "/hijo" },
-  mama: { nombre: "Rosa", lugar: "Cuenca", ruta: "/mama" },
+  mama: { nombre: "Rosa", lugar: "Cuenca", ruta: "/mama?demo" },
 };
 
 export default function DemoGuiada() {

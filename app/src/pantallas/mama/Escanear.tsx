@@ -1,11 +1,11 @@
 // Mamá · Escanear QR. Usa la cámara trasera y jsQR; al leer un cobro válido
-// pasa a Confirmar. "Simular escaneo" abre una hoja con cobros de demo.
+// pasa a Confirmar. "Simular escaneo" (solo en modo demo) abre una hoja con cobros de demo.
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import jsQR from "jsqr";
 import { leerCobro, rutaConfirmar } from "../../lib/qr";
-import { ESCANEOS_DEMO } from "../../lib/demo";
+import { ESCANEOS_DEMO, MODO_DEMO } from "../../lib/demo";
 import { Boton, Hoja, Iconos, Pantalla } from "../../ui";
 
 type EstadoCamara = "iniciando" | "lista" | "sin_permiso" | "no_disponible";
@@ -100,13 +100,15 @@ export default function Escanear() {
       <p style={{ margin: 0, fontSize: 19, textAlign: "center", color: "#d6d1c6" }}>
         {aviso || "El QR lo tiene el comercio en el mostrador o en su teléfono."}
       </p>
-      <button
-        className="boton"
-        style={{ minHeight: 60, fontSize: 19, background: "transparent", border: "2px solid #5e5b55", color: "var(--fondo)" }}
-        onClick={() => setHoja(true)}
-      >
-        Simular escaneo (demo)
-      </button>
+      {MODO_DEMO && (
+        <button
+          className="boton"
+          style={{ minHeight: 60, fontSize: 19, background: "transparent", border: "2px solid #5e5b55", color: "var(--fondo)" }}
+          onClick={() => setHoja(true)}
+        >
+          Simular escaneo (demo)
+        </button>
+      )}
 
       <Hoja abierta={hoja} alCerrar={() => setHoja(false)}>
         <b style={{ fontSize: 18 }}>¿Qué QR simulamos?</b>

@@ -2,6 +2,21 @@
 
 import { COMERCIOS_DEMO, DEVNET, usd, type Bolsillo } from "@sdk";
 import { USAR_MOCK } from "./sesion";
+
+const CLAVE_DEMO = "encargo:demo";
+function leerModoDemo(): boolean {
+  try {
+    const q = new URLSearchParams(location.search).get("demo");
+    if (q === "0") localStorage.removeItem(CLAVE_DEMO);
+    else if (q !== null) localStorage.setItem(CLAVE_DEMO, "1");
+    return USAR_MOCK || localStorage.getItem(CLAVE_DEMO) === "1";
+  } catch {
+    return USAR_MOCK;
+  }
+}
+/** Atajos de demo ("Simular escaneo"): con datos de prueba siempre; en devnet solo si
+ *  se abrió la app con ?demo (queda guardado en el navegador; ?demo=0 lo quita). */
+export const MODO_DEMO = leerModoDemo();
 import type { Cobro } from "./qr";
 
 export interface ComercioDemo {
