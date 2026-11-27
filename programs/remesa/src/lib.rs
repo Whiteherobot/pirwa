@@ -1,3 +1,4 @@
+pub mod boveda;
 pub mod constants;
 pub mod error;
 pub mod instructions;
@@ -45,5 +46,13 @@ pub mod remesa {
         factura_hash: [u8; 32],
     ) -> Result<()> {
         instructions::reclassify::handle_reclassify(ctx, splits, factura_hash)
+    }
+
+    pub fn emergency_pay(ctx: Context<Pay>, monto: u64) -> Result<()> {
+        instructions::emergency_pay::handle_emergency_pay(ctx, monto)
+    }
+
+    pub fn withdraw(ctx: Context<Withdraw>, monto: u64) -> Result<()> {
+        instructions::withdraw::handle_withdraw(ctx, monto)
     }
 }
