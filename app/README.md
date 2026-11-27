@@ -32,7 +32,7 @@ const dejar = cliente.onRecibo((r) => console.log(r));    // panel del hijo, en 
 - Los errores llegan como `ErrorRemesa` con `codigo` (por ejemplo `comercio_no_registrado`). Muestra el `message`, ya está escrito para la mamá.
 - `DEVNET.comercios` trae Farmacia Don Bosco, Coral y Escuela San José con su `wallet`. El QR del comercio lleva esa wallet y el monto; la app llama a `pay(wallet, monto)`.
 - `DEVNET.tiendaNoRegistrada` sirve para mostrar el rechazo en la demo.
-- En el cliente real ya funcionan: `getRemesa`, `listRecibos`, `onRecibo`, `getComercio`, `fund`, `pay`, `registerMerchant`. Los demás (`reclassify`, `setBolsillo`, `emergencyPay`, `withdraw`) llegan en M4 y M5; mientras tanto úsalos con el mock.
+- En el cliente real ya funcionan: `getRemesa`, `listRecibos`, `onRecibo`, `getComercio`, `fund`, `pay`, `registerMerchant`, `setBolsillo` y `reclassify`. Faltan `emergencyPay` y `withdraw` (M5); mientras tanto úsalos con el mock.
 
 ## En el navegador
 

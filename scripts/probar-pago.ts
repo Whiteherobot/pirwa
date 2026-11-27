@@ -40,7 +40,23 @@ try {
   console.log("Tienda no registrada rechazada:", e.codigo, "·", e.message);
 }
 
+// En casa: reparte el Coral en Escuela 2,50 + Salud 1,20 + Comida 1,50
+await cliente.reclassify(recibo.id, { escuela: usd(2.5), salud: usd(1.2), comida: usd(1.5) });
+const repartido = (await cliente.listRecibos()).find((r) => r.id === recibo.id);
+console.log("Repartido:", repartido?.estado, repartido?.splits);
+
+try {
+  await cliente.reclassify(recibo.id, { comida: usd(5.2) });
+  console.log("ERROR: se repartió dos veces");
+  process.exit(1);
+} catch (e) {
+  if (!(e instanceof ErrorRemesa)) throw e;
+  console.log("Segundo reparto rechazado:", e.codigo);
+}
+
 const despues = await cliente.getRemesa();
+for (const [b, v] of Object.entries(despues.bolsillos))
+  console.log(`  ${b}: gastado ${aDolares(v.gastado)} de ${aDolares(v.limite)}`);
 console.log("Total después:", aDolares(despues.total), "USDC");
 console.log("Recibos:", (await cliente.listRecibos()).length);
 process.exit(0);
