@@ -76,7 +76,7 @@ export function PieSolana() {
         <span className="direccion">{recortar(programa)}</span>
       </a>
       <br />
-      {recibos === null ? "Leyendo recibos de la red…" : `${recibos.length} recibos reales leídos de la red`}
+      {recibos === null ? "Leyendo recibos de la red…" : `${recibos.length} ${recibos.length === 1 ? "recibo real leído" : "recibos reales leídos"} de la red`}
     </p>
   );
 }
