@@ -57,6 +57,18 @@ cd app && npm install && npm run dev   # http://localhost:5173
 - `src/lib/formato.ts`: `dinero(m)` → `$1.240,50`, `leerMonto("5,20")` → `5200000n`, `recortar(dir)`.
 - La app usa npm y fija `@solana/web3.js` 1.98.0 (igual que el workspace). Los paquetes que importa `../sdk` se resuelven desde `app/node_modules` (`resolve.dedupe` en Vite y `paths` en tsconfig).
 
+## Entrar en devnet (A4)
+
+Con `VITE_USE_MOCK=false` la mamá tiene que entrar con una billetera que firme (`/mama` sin billetera manda a `/mama/entrar`):
+
+- **Entrar con Google**: Phantom Connect, billetera embebida. Aparece solo con `VITE_PHANTOM_APP_ID` en `app/.env.local` (phantom.com/portal; origen `http://localhost:5173`, retorno `http://localhost:5173/volver`).
+- **Entrar con Phantom**: la extensión del navegador, en devnet.
+- **Usar billetera de prueba (devnet)**: una clave guardada en este navegador. Sirve para probar sin Phantom y de respaldo en la demo.
+
+Si la cuenta no es la `beneficiario` de `sdk/devnet.json`, la app muestra su dirección. Michi corre `BENEFICIARIO=<dirección> yarn devnet:setup`, que crea la remesa y le da 0,1 SOL para comisiones. El faucet por RPC de devnet está cerrado: la app no puede pedir SOL sola.
+
+Después de pagar, "Ver comprobante" abre la transacción en el explorador de devnet.
+
 ## Orden de trabajo
 
 A1 Pollar login de prueba · A2 esqueleto · A3 pantallas de la mamá · A4 login real en devnet · A5 Mis pagos y repartir · A6 hijo · A7 comercio.
