@@ -34,4 +34,16 @@ pub mod remesa {
     pub fn pay(ctx: Context<Pay>, monto: u64) -> Result<()> {
         instructions::pay::handle_pay(ctx, monto)
     }
+
+    pub fn set_bolsillo(ctx: Context<SetBolsillo>, categoria: u8, limite: u64) -> Result<()> {
+        instructions::set_bolsillo::handle_set_bolsillo(ctx, categoria, limite)
+    }
+
+    pub fn reclassify(
+        ctx: Context<Reclassify>,
+        splits: [u64; NUM_BOLSILLOS],
+        factura_hash: [u8; 32],
+    ) -> Result<()> {
+        instructions::reclassify::handle_reclassify(ctx, splits, factura_hash)
+    }
 }
