@@ -2,8 +2,6 @@
 
 Carpeta de Andrés. App web con Vite + React + TypeScript.
 
-Pantallas y estilos: https://claude.ai/artifact/MC5iZPhNE9p7RM6GcQw1TF
-
 ## Cómo usar el sdk
 
 ```ts
