@@ -4,5 +4,5 @@
   "installCommand": "yarn install --frozen-lockfile && npm ci --prefix app",
   "buildCommand": "npm run build --prefix app",
   "outputDirectory": "app/dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
 }
