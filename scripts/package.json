@@ -1,0 +1,17 @@
+{
+  "name": "@remesa/scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "tsx setup-devnet.ts",
+    "usdc": "tsx dar-usdc.ts",
+    "probar": "tsx probar-pago.ts"
+  },
+  "dependencies": {
+    "@remesa/sdk": "0.1.0"
+  },
+  "devDependencies": {
+    "tsx": "4.19.2"
+  }
+}

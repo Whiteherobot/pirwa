@@ -1,0 +1,33 @@
+{
+  "rpc": "https://api.devnet.solana.com",
+  "programId": "DvBiRTrsjyuRaiHPrfiSyJQS64qjNDVPu3Zef16xH9BL",
+  "mint": "Cpubacg4MnBiWsDXFN6woF8zcoz1gtU1WHk7eCQ7Vtcz",
+  "hijo": "277Qy34Yj7DTKxDJwMm63Z7SXP3Mg9u5CvakokMB7uD6",
+  "beneficiario": "DePKkoEfJEnt5Vb929hPTp9XstuXZyaGGC87yRsKTykv",
+  "remesa": "FJUwKgF3Pbi19erEvzi5eS52A2c6pLDmBGWt4c6QAD1g",
+  "boveda": "9APS1aq954n1noh38s9irbbose4xqrw3fnmpcskz5DGE",
+  "comercios": [
+    {
+      "nombre": "Farmacia Don Bosco",
+      "categoria": "salud",
+      "wallet": "6UBGpazLxbYAmKvz38TBHBKpmqZxTiP937Qf55c4jUKi",
+      "token": "BeEGMbphVTgJiCNuASZ5pqGy9TBFAty8ULkC4t8JqJTw"
+    },
+    {
+      "nombre": "Coral Hipermercados",
+      "categoria": "comida",
+      "wallet": "FvRCyxZzn7Bkrc3g5CVsmE5jKQmipbrThxiGqK5ojBmC",
+      "token": "9d1Y9aC3bvioGHKcGquCRZt7iRzYUzpyGrYTa8WsX9sz"
+    },
+    {
+      "nombre": "Escuela San José",
+      "categoria": "escuela",
+      "wallet": "Bi7Td8DwcWySXcSc917DeowRzz38hYm1CAJuCZtxCNfP",
+      "token": "6Su4ixZmcAvUnJ9AA5ZEUykMWRGueaFCA1nqp8NHsA1n"
+    }
+  ],
+  "tiendaNoRegistrada": {
+    "wallet": "mwu86R8rpik7etfqFBurciNrJMgX1kumXJJyoxefvB6",
+    "token": "558djbujHGQb1XzhzCWw5Qy3DyezC84x1Lxu7NCVV3DS"
+  }
+}
