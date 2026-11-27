@@ -304,3 +304,91 @@ button {
   padding: 12px 14px;
   font-weight: 600;
 }
+
+/* --- A3: pago de la mamá --- */
+.monto--xxl {
+  font-size: 76px;
+  letter-spacing: -0.03em;
+}
+.boton--confirmar {
+  min-height: 80px;
+  font-size: 28px;
+  border-radius: 22px;
+  background: var(--exito);
+  color: #fff;
+}
+.boton--borde {
+  min-height: 60px;
+  font-size: 20px;
+  border-radius: 18px;
+  background: transparent;
+  border: 2px solid var(--tinta);
+  color: var(--tinta);
+}
+.boton--grande {
+  min-height: 84px;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 18px;
+  border-radius: 18px;
+}
+.texto-familia {
+  font-size: var(--base-familia);
+  line-height: 1.4;
+}
+.pantalla--oscura {
+  background: var(--tinta);
+  color: var(--fondo);
+}
+.pantalla--exito {
+  background: var(--exito-suave);
+}
+.pantalla--rechazo {
+  background: var(--rechazo-suave);
+}
+.visor {
+  width: min(280px, 80vw);
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 28px;
+  background: #2a2c33;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  color: #b8b2a6;
+  text-align: center;
+}
+.visor video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.visor__esquina {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border: 0 solid var(--dinero-barra);
+  z-index: 1;
+}
+.visor__esquina:nth-of-type(1) { top: 0; left: 0; border-top-width: 6px; border-left-width: 6px; border-radius: 28px 0 0 0; }
+.visor__esquina:nth-of-type(2) { top: 0; right: 0; border-top-width: 6px; border-right-width: 6px; border-radius: 0 28px 0 0; }
+.visor__esquina:nth-of-type(3) { bottom: 0; left: 0; border-bottom-width: 6px; border-left-width: 6px; border-radius: 0 0 0 28px; }
+.visor__esquina:nth-of-type(4) { bottom: 0; right: 0; border-bottom-width: 6px; border-right-width: 6px; border-radius: 0 0 28px 0; }
+.fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.circulo-ok {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--exito);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

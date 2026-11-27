@@ -7,7 +7,7 @@ import { NavLink } from "react-router";
 import type { Bolsillo as TipoBolsillo, EstadoBolsillo } from "@sdk";
 import { dinero, recortar } from "../lib/formato";
 
-type VarianteBoton = "principal" | "familia" | "pago" | "pollar" | "secundario" | "peligro";
+type VarianteBoton = "principal" | "familia" | "pago" | "pollar" | "secundario" | "peligro" | "confirmar" | "borde";
 
 export function Boton({
   variante = "principal",
@@ -17,9 +17,19 @@ export function Boton({
   return <button className={`boton boton--${variante} ${className}`} {...props} />;
 }
 
-export function Pantalla({ children, ancha, pie }: { children: ReactNode; ancha?: boolean; pie?: ReactNode }) {
+export function Pantalla({
+  children,
+  ancha,
+  pie,
+  tono,
+}: {
+  children: ReactNode;
+  ancha?: boolean;
+  pie?: ReactNode;
+  tono?: "oscura" | "exito" | "rechazo";
+}) {
   return (
-    <div className={`pantalla ${ancha ? "pantalla--ancha" : ""}`}>
+    <div className={`pantalla ${ancha ? "pantalla--ancha" : ""} ${tono ? `pantalla--${tono}` : ""}`}>
       <main className="pantalla__cuerpo">{children}</main>
       {pie}
     </div>
@@ -30,7 +40,7 @@ export function Tarjeta({ children, className = "" }: { children: ReactNode; cla
   return <section className={`tarjeta ${className}`}>{children}</section>;
 }
 
-export function Monto({ valor, tam = "m", corto, signo }: { valor: bigint; tam?: "xl" | "l" | "m"; corto?: boolean; signo?: boolean }) {
+export function Monto({ valor, tam = "m", corto, signo }: { valor: bigint; tam?: "xxl" | "xl" | "l" | "m"; corto?: boolean; signo?: boolean }) {
   return <span className={`monto monto--${tam}`}>{dinero(valor, { corto, signo })}</span>;
 }
 
@@ -144,6 +154,20 @@ export const Iconos = {
       <rect x="3" y="14" width="7" height="7" rx="1" />
       <path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3h-1" />
     </>,
+  ),
+  volver: icono(<path d="M15 5l-7 7 7 7" />),
+  emergencia: icono(<path d="M12 5v14M5 12h14" />),
+  efectivo: icono(
+    <>
+      <rect x="3" y="6" width="18" height="12" rx="2" />
+      <circle cx="12" cy="12" r="2.5" />
+    </>,
+  ),
+  pedir: icono(<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12zM12 8v6M9 11h6" />),
+  ok: (
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
   ),
   banco: icono(<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18" />),
 };
