@@ -75,6 +75,14 @@ Si la cuenta no es la `beneficiario` de `sdk/devnet.json`, la app muestra su dir
 
 Después de pagar, "Ver comprobante" abre la transacción en el explorador de devnet.
 
+## Mis pagos y repartir (A5)
+
+- `/mama/pagos`: "Por repartir" y "Ya repartidos". "Sí" reparte todo al bolsillo del comercio con un toque; "Repartir" abre la hoja.
+- La hoja avisa en vivo si cuadra y qué parte sale de Libre cuando un bolsillo no alcanza (mismas reglas que `reclassify`, en `src/lib/reparto.ts`).
+- Foto de la factura opcional: se guarda solo su sha256 (`facturaHash`), calculado en el navegador.
+- El plazo de 3 días es solo informativo: el programa no lo exige.
+- "Repartir ahora" (después de pagar) abre la hoja de ese recibo: `/mama/pagos?r=<id>`.
+
 ## Orden de trabajo
 
 A1 Pollar login de prueba · A2 esqueleto · A3 pantallas de la mamá · A4 login real en devnet · A5 Mis pagos y repartir · A6 hijo · A7 comercio.
