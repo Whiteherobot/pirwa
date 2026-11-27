@@ -1,5 +1,9 @@
-pub mod initialize;
-pub mod increment;
+pub mod fund;
+pub mod initialize_remesa;
+pub mod pay;
+pub mod register_merchant;
 
-pub use initialize::*;
-pub use increment::*;
+pub use fund::*;
+pub use initialize_remesa::*;
+pub use pay::*;
+pub use register_merchant::*;

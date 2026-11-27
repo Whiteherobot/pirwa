@@ -15,11 +15,23 @@ declare_id!("DvBiRTrsjyuRaiHPrfiSyJQS64qjNDVPu3Zef16xH9BL");
 pub mod remesa {
     use super::*;
 
-    pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
-        crate::instructions::initialize::handle_initialize(ctx)
+    pub fn initialize_remesa(
+        ctx: Context<InitializeRemesa>,
+        limites: [u64; NUM_BOLSILLOS],
+        emergencia: u64,
+    ) -> Result<()> {
+        instructions::initialize_remesa::handle_initialize_remesa(ctx, limites, emergencia)
     }
 
-    pub fn increment(ctx: Context<Increment>) -> Result<()> {
-        crate::instructions::increment::handle_increment(ctx)
+    pub fn fund(ctx: Context<Fund>, monto: u64) -> Result<()> {
+        instructions::fund::handle_fund(ctx, monto)
+    }
+
+    pub fn register_merchant(ctx: Context<RegisterMerchant>, nombre: String, categoria: u8) -> Result<()> {
+        instructions::register_merchant::handle_register_merchant(ctx, nombre, categoria)
+    }
+
+    pub fn pay(ctx: Context<Pay>, monto: u64) -> Result<()> {
+        instructions::pay::handle_pay(ctx, monto)
     }
 }
