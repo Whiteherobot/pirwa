@@ -629,3 +629,89 @@ button {
   background: var(--dinero-barra);
   animation: latir 1.6s ease-in-out infinite;
 }
+
+/* --- Ajustes del jurado --- */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo__cuadro {
+  border-radius: 9px;
+  background: var(--accion);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.logo__nombre {
+  font-family: var(--f-monto);
+  font-stretch: 118%;
+  font-weight: 800;
+  font-size: 20px;
+}
+.boton-google__g {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--pollar);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+.circulo-no {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--rechazo);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.salir {
+  background: none;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--texto-2);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 0;
+  min-height: 44px;
+}
+.barra-superior {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -8px;
+}
+/* Montos grandes que no se cortan en celular ($1.000,00 a 390 px) */
+.monto--xxl {
+  font-size: min(76px, 15.5vw);
+}
+.monto-pagado {
+  font-size: min(56px, 13vw);
+}
+/* Mamá: letra mínima de 18 px */
+.bolsillo__nombre {
+  font-size: 18px;
+}
+.texto-mama {
+  font-size: 18px;
+}
+/* Hijo en escritorio: solo las pestañas de arriba */
+@media (min-width: 900px) {
+  .pantalla--ancha .tabbar {
+    display: none;
+  }
+}
+/* La hoja siempre es blanca con letra oscura, aunque se abra sobre la cámara */
+.hoja,
+.hoja h2,
+.hoja h3 {
+  color: var(--tinta);
+}
