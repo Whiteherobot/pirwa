@@ -179,7 +179,7 @@ export default function Entrada() {
         <div className="l-envoltura">
           <p className="l-ojo l-ojo--claro">Mira Pirwa en un minuto</p>
           <h2>Cuentas reales, pagos reales, en vivo en Solana.</h2>
-          <video src="/landing/encargo-promo.mp4" poster="/landing/promo-portada.jpg" controls playsInline preload="none" />
+          <video src="/landing/pirwa-promo.mp4" poster="/landing/promo-portada.jpg" controls playsInline preload="none" />
         </div>
       </section>
 
