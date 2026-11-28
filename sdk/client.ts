@@ -36,7 +36,8 @@ const pda = (semillas: Uint8Array[]) => PublicKey.findProgramAddressSync(semilla
 
 export const pdaRemesa = (hijo: PublicKey, beneficiario: PublicKey) =>
   pda([texto("remesa"), hijo.toBytes(), beneficiario.toBytes()]);
-export const pdaBoveda = (remesa: PublicKey) => pda([texto("boveda"), remesa.toBytes()]);
+/** La bóveda es la cuenta asociada (ATA) de la remesa: pagarle a la remesa = recargar. */
+export const pdaBoveda = (remesa: PublicKey, mint: PublicKey) => getAssociatedTokenAddressSync(mint, remesa, true);
 export const pdaComercio = (wallet: PublicKey) => pda([texto("comercio"), wallet.toBytes()]);
 export const pdaRecibo = (remesa: PublicKey, n: bigint) => pda([texto("recibo"), remesa.toBytes(), u64le(n)]);
 
@@ -136,7 +137,7 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
   const enviarPago = (armar: { transaction(): Promise<Transaction>; rpc(): Promise<string> }) =>
     op.rechazosEnCadena ? enviarSinSimular(armar) : armar.rpc();
   const remesa = pdaRemesa(new PublicKey(op.hijo), new PublicKey(op.beneficiario));
-  const boveda = pdaBoveda(remesa);
+  const boveda = pdaBoveda(remesa, mint);
 
   type CuentaRecibo = Awaited<ReturnType<typeof program.account.recibo.fetch>>;
   const aRecibo = (direccion: PublicKey, r: CuentaRecibo, firma?: string): Recibo => {

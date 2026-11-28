@@ -57,21 +57,55 @@ export type Remesa = {
           "pda": {
             "seeds": [
               {
-                "kind": "const",
-                "value": [
-                  98,
-                  111,
-                  118,
-                  101,
-                  100,
-                  97
-                ]
+                "kind": "account",
+                "path": "remesa"
               },
               {
                 "kind": "account",
-                "path": "remesa"
+                "path": "tokenProgram"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
               }
-            ]
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
           }
         },
         {
@@ -185,21 +219,55 @@ export type Remesa = {
           "pda": {
             "seeds": [
               {
-                "kind": "const",
-                "value": [
-                  98,
-                  111,
-                  118,
-                  101,
-                  100,
-                  97
-                ]
+                "kind": "account",
+                "path": "remesa"
               },
               {
                 "kind": "account",
-                "path": "remesa"
+                "path": "tokenProgram"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
               }
-            ]
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
           }
         },
         {
@@ -266,29 +334,71 @@ export type Remesa = {
         },
         {
           "name": "boveda",
+          "docs": [
+            "La bóveda es la cuenta asociada (ATA) de la remesa para el mint: cualquier",
+            "billetera que le pague a la dirección de la remesa deposita directo aquí."
+          ],
           "writable": true,
           "pda": {
             "seeds": [
               {
-                "kind": "const",
-                "value": [
-                  98,
-                  111,
-                  118,
-                  101,
-                  100,
-                  97
-                ]
+                "kind": "account",
+                "path": "remesa"
               },
               {
                 "kind": "account",
-                "path": "remesa"
+                "path": "tokenProgram"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
               }
-            ]
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
           }
         },
         {
           "name": "tokenProgram"
+        },
+        {
+          "name": "associatedTokenProgram",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
         },
         {
           "name": "systemProgram",
@@ -355,21 +465,55 @@ export type Remesa = {
           "pda": {
             "seeds": [
               {
-                "kind": "const",
-                "value": [
-                  98,
-                  111,
-                  118,
-                  101,
-                  100,
-                  97
-                ]
+                "kind": "account",
+                "path": "remesa"
               },
               {
                 "kind": "account",
-                "path": "remesa"
+                "path": "tokenProgram"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
               }
-            ]
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
           }
         },
         {
@@ -651,21 +795,55 @@ export type Remesa = {
           "pda": {
             "seeds": [
               {
-                "kind": "const",
-                "value": [
-                  98,
-                  111,
-                  118,
-                  101,
-                  100,
-                  97
-                ]
+                "kind": "account",
+                "path": "remesa"
               },
               {
                 "kind": "account",
-                "path": "remesa"
+                "path": "tokenProgram"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
               }
-            ]
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
           }
         },
         {

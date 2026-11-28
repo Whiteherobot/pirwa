@@ -132,7 +132,7 @@ async function main() {
   }
 
   const remesa = pdaRemesa(hijo.publicKey, mama.publicKey);
-  const boveda = pdaBoveda(remesa);
+  const boveda = pdaBoveda(remesa, mint);
   if (!(await connection.getAccountInfo(remesa))) {
     console.log("Creando la remesa de Diego para Rosa…");
     const program = crearPrograma(connection, billeteraDesdeKeypair(hijo));
