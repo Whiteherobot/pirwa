@@ -2,7 +2,7 @@
 
 **Remittances with a budget, on Solana.** Send $380 to your mom in Cuenca and see where every cent went. She pays with a QR in one tap. You see the receipt live, verified on Solana.
 
-**[Live demo](https://remesa-omega.vercel.app)** · **[Guided demo (sender | family side by side)](https://remesa-omega.vercel.app/demo)** · **Video:** _coming_ · **Program:** [`DvBi…H9BL` on devnet](https://explorer.solana.com/address/DvBiRTrsjyuRaiHPrfiSyJQS64qjNDVPu3Zef16xH9BL?cluster=devnet)
+**[Live demo](https://remesa-omega.vercel.app)** · **[Guided demo (sender | family side by side)](https://remesa-omega.vercel.app/demo)** · **[Video (1:58)](https://remesa-omega.vercel.app/landing/pirwa-final.mp4)** · **Program:** [`DvBi…H9BL` on devnet](https://explorer.solana.com/address/DvBiRTrsjyuRaiHPrfiSyJQS64qjNDVPu3Zef16xH9BL?cluster=devnet)
 
 > Built for the Dev3pack Global Hackathon (Nov 27–29, 2026) by a team from Cuenca, Ecuador.
 
@@ -62,6 +62,14 @@ Diego doesn't need to know what a wallet is. In **Recargar → Google**, he sign
 How it fits: Pollar's Solana wallet can send SPL payments (`sendPayment`), but it can't call our program. So we made the **vault the associated token account (ATA) of the remesa PDA**. Paying the remesa address with any wallet (Pollar, Phantom, an exchange) lands directly in the vault, and the program counts it like any top-up, because the balance is read from the vault itself. Before that change, Pollar derived an ATA for the old PDA vault and the money landed next to it. We found this on devnet, changed the program and added a test for it (`deposito_directo_a_la_remesa_cuenta_como_recarga`).
 
 Code: [`app/src/wallet/pollar.tsx`](app/src/wallet/pollar.tsx) and the `RecargaPollar` tab in [`app/src/pantallas/hijo/Acciones.tsx`](app/src/pantallas/hijo/Acciones.tsx). Pollar runs in Test mode, which uses Solana devnet.
+
+### Accounts with email and password (no seed phrase)
+
+Diego and Rosa sign up with an email and a password. Each account gets its own Solana keypair, created on the server and stored encrypted (AES-256-GCM) in Postgres (Neon); passwords are hashed with scrypt and the session is an httpOnly signed cookie. The app builds every transaction with the same `sdk/` and asks `/api/firmar` to sign it, and **the server only signs instructions of our program** (plus ComputeBudget): anything else, like a plain SOL transfer, is refused.
+
+Diego invites Rosa with a QR code or a link (`/i/<code>`). When she accepts, Diego's app creates the remesa on-chain and tops it up, and both sides see their real names. On devnet, a separate faucet wallet (never the program's upgrade authority) gives each new account test SOL for fees and, for the sender, test USDC. Phantom and a local devnet test wallet still work for the demo without an account.
+
+This is custodial on purpose for the hackathon, so a 60-year-old can pay without a seed phrase. In production the keys would move to an MPC or embedded-wallet provider.
 
 ### Voice for the family member (ElevenLabs)
 
@@ -124,7 +132,7 @@ The fee payer of `pay` is a separate signer, so a sponsor can cover rent and fee
 | `sdk/` | The contract between program and app: `types.ts`, a mock client (`mock.ts`) with the same rules, the real devnet client (`client.ts`), the IDL and `devnet.json` with demo addresses |
 | `scripts/` | Devnet setup, test USDC faucet, end-to-end test |
 | `app/` | Web app (Vite + React + TypeScript): Phantom or a devnet test wallet to sign, Pollar for Google top-ups |
-| `api/` | Vercel function `/api/tts`: ElevenLabs text-to-speech with the key kept on the server |
+| `api/` | Vercel functions: accounts (`/api/cuenta/*`), invitations (`/api/encargo/*`), server-side signing restricted to our program (`/api/firmar`) and ElevenLabs text-to-speech (`/api/tts`) |
 
 The app talks only to `sdk/`, so it was built against the mock first and switched to devnet without changing screens.
 
@@ -152,7 +160,7 @@ yarn devnet:usdc <wallet> <amount> # test USDC for any wallet (e.g. a Pollar wal
 cd app && npm install && npm run dev
 ```
 
-The app reads `VITE_USE_MOCK` (see `.env.example`): `true` runs without devnet. Add `?demo` to any URL to show the "simulate scan" shortcut on devnet. For the voice, put `ELEVENLABS_API_KEY` (and optionally `ELEVENLABS_VOICE_ID`, see `yarn voces`) in `app/.env.local`; for Google top-ups, `VITE_POLLAR_KEY` (a Pollar Test mode publishable key). On Vercel, the same variables go in the project settings.
+The app reads `VITE_USE_MOCK` (see `.env.example`): `true` runs without devnet. Add `?demo` to any URL to show the "simulate scan" shortcut on devnet. For the voice, put `ELEVENLABS_API_KEY` (and optionally `ELEVENLABS_VOICE_ID`, see `yarn voces`) in `app/.env.local`; for Google top-ups, `VITE_POLLAR_KEY` (a Pollar Test mode publishable key). On Vercel, the same variables go in the project settings. Accounts need `DATABASE_URL` (Postgres), `SESION_SECRET` and `CLAVES_SECRET` (base64, 32 bytes each) and `GRIFO_SECRET` (the devnet faucet keypair, see `scripts/crear-grifo.ts`).
 
 ## Built during the hackathon
 
