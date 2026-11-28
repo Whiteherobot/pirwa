@@ -1,4 +1,4 @@
-// Componentes base del diseño "encargo".
+// Componentes base del diseño de Pirwa.
 // Regla: una pantalla, una acción. Lo secundario va en pestañas u hojas desde abajo.
 // La familia ve palabras, nunca "USDC", "wallet" ni "firma".
 
@@ -198,7 +198,7 @@ export const Iconos = {
   banco: icono(<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18" />),
 };
 
-/** Logo: cuadro azul con la flecha del encargo y el nombre. */
+/** Logo: cuadro azul con la flecha y el nombre (Pirwa). */
 export function Logo({ tam = 30, claro }: { tam?: number; claro?: boolean }) {
   return (
     <div className={`logo ${claro ? "logo--claro" : ""}`}>
@@ -207,7 +207,7 @@ export function Logo({ tam = 30, claro }: { tam?: number; claro?: boolean }) {
           <path d="M4 12h12M12 6l6 6-6 6" />
         </svg>
       </span>
-      <span className="logo__nombre">encargo</span>
+      <span className="logo__nombre">Pirwa</span>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// Web promocional de encargo (ruta /). Cuenta qué es y por qué importa, muestra la app real
+// Web promocional de Pirwa (ruta /). Cuenta qué es y por qué importa, muestra la app real
 // (capturas y el video de 60 s) y lleva a crear cuenta, entrar o la demo. Al final, los tres
 // lados de la demo para probar sin cuenta.
 
@@ -74,7 +74,7 @@ export default function Entrada() {
       {/* ---------- Barra ---------- */}
       <header className="l-barra">
         <nav className="l-barra__caja" aria-label="Secciones">
-          <Link to="/" className="l-barra__logo" aria-label="encargo, inicio">
+          <Link to="/" className="l-barra__logo" aria-label="Pirwa, inicio">
             <Logo tam={28} />
           </Link>
           <div className="l-barra__anclas">
@@ -131,7 +131,7 @@ export default function Entrada() {
           </dl>
         </div>
 
-        <div className="l-hero__escena" aria-label="La app de encargo en la laptop de Diego y el celular de Rosa">
+        <div className="l-hero__escena" aria-label="La app de Pirwa en la laptop de Diego y el celular de Rosa">
           <div className="l-laptop">
             <img src="/landing/diego-recibo.jpg" alt="Panel de Diego con el recibo de la farmacia" />
           </div>
@@ -177,7 +177,7 @@ export default function Entrada() {
       {/* ---------- Video ---------- */}
       <section className="l-seccion l-video" id="video">
         <div className="l-envoltura">
-          <p className="l-ojo l-ojo--claro">Mira encargo en un minuto</p>
+          <p className="l-ojo l-ojo--claro">Mira Pirwa en un minuto</p>
           <h2>Cuentas reales, pagos reales, en vivo en Solana.</h2>
           <video src="/landing/encargo-promo.mp4" poster="/landing/promo-portada.jpg" controls playsInline preload="none" />
         </div>
@@ -224,7 +224,7 @@ export default function Entrada() {
             <article className="l-tarjeta">
               <span className="l-etiqueta l-etiqueta--exito">El comercio</span>
               <b>Cobra con un QR</b>
-              <p>La farmacia escribe el monto, muestra el QR y recibe el pago en segundos, de cualquier familia que use encargo.</p>
+              <p>La farmacia escribe el monto, muestra el QR y recibe el pago en segundos, de cualquier familia que use Pirwa.</p>
             </article>
           </div>
         </div>

@@ -12,7 +12,7 @@ import Voz from "./Voz";
 
 /** Qué puede hacer la mamá según el motivo. */
 function queHacer(codigo?: string): string {
-  if (codigo === "comercio_no_registrado") return "Pague en efectivo o pídale a la tienda que se registre en encargo.";
+  if (codigo === "comercio_no_registrado") return "Pague en efectivo o pídale a la tienda que se registre en Pirwa.";
   if (codigo === "saldo_insuficiente") return "Pague una parte en efectivo o espere a que Diego recargue.";
   return "Intente de nuevo en un momento.";
 }

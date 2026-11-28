@@ -23,7 +23,7 @@ function useInvitacion(codigo: string | null) {
 function TarjetaInvitacion({ inv }: { inv: Invitacion }) {
   return (
     <div className="tarjeta" style={{ background: "var(--accion-suave)", borderColor: "transparent" }}>
-      <b style={{ fontSize: 19 }}>{inv.nombreHijo} te invitó a encargo</b>
+      <b style={{ fontSize: 19 }}>{inv.nombreHijo} te invitó a Pirwa</b>
       <div className="texto-2" style={{ marginTop: 6 }}>
         Te va a mandar plata para tus gastos. Pagas con QR en un toque y {inv.nombreHijo} ve el recibo.
       </div>
@@ -75,7 +75,7 @@ export function CrearCuenta() {
       <form onSubmit={enviar} style={{ display: "grid", gap: 14 }}>
         {!codigo && (
           <div style={{ display: "grid", gap: 10 }}>
-            <span className="texto-2">¿Qué vas a hacer con encargo?</span>
+            <span className="texto-2">¿Qué vas a hacer con Pirwa?</span>
             {(
               [
                 ["envia", "Envío plata a mi familia", "Recargas, pones reglas y ves cada recibo."],
@@ -235,7 +235,7 @@ export function AbrirInvitacion() {
               </>
             )}
             <div className="marco__viaje-movil">
-              <h2 className="marco__titulo">Con encargo vas a poder</h2>
+              <h2 className="marco__titulo">Con Pirwa vas a poder</h2>
               <ComoFunciona para="familia" de={inv.nombreHijo} />
             </div>
           </>

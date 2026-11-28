@@ -23,7 +23,7 @@ export function ProveedorPhantom({ children }: { children: ReactNode }) {
         addressTypes: [AddressType.solana],
         authOptions: { redirectUrl: `${window.location.origin}${RUTA_VUELTA}` },
       }}
-      appName="encargo"
+      appName="Pirwa"
     >
       {children}
     </PhantomProvider>

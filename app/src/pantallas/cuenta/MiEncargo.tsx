@@ -133,12 +133,12 @@ function EsperandoFamilia({ cuenta }: { cuenta: VistaCuenta }) {
   useEsperar(true);
   const link = linkInvitacion(e.codigo);
   const [copiado, setCopiado] = useState(false);
-  const mensaje = `${cuenta.usuario.nombre} te invitó a encargo: ${link}`;
+  const mensaje = `${cuenta.usuario.nombre} te invitó a Pirwa: ${link}`;
   return (
     <>
       <h1 className="pantalla__titulo">Que {e.nombreFamilia} escanee este código</h1>
       <p className="texto-2" style={{ margin: 0 }}>
-        Con la cámara de su celular. Se abre encargo, crea su cuenta y listo.
+        Con la cámara de su celular. Se abre Pirwa, crea su cuenta y listo.
       </p>
       <div className="qr-cobro">
         <CodigoQR texto={link} etiqueta={`Código QR de invitación para ${e.nombreFamilia}`} />

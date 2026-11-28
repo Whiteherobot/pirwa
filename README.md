@@ -1,4 +1,4 @@
-# encargo
+# Pirwa
 
 **Remittances with a budget, on Solana.** Send $380 to your mom in Cuenca and see where every cent went. She pays with a QR in one tap. You see the receipt live, verified on Solana.
 
@@ -13,7 +13,7 @@
 <img src="docs/img/demo.png" alt="Guided demo: Diego in New York and Rosa in Cuenca, side by side" width="800">
 <img src="docs/img/hijo-recibos.png" alt="Diego sees every receipt live, verified on Solana" width="800">
 
-## What is encargo
+## What is Pirwa
 
 **For the family (Rosa, in Cuenca):** a phone app with big buttons and a voice. She scans the store's QR, taps once and hears *"Listo, pagó doce dólares en Farmacia Don Bosco"*. Nobody has to approve her purchases. She never sees the words "USDC", "wallet" or "signature".
 
