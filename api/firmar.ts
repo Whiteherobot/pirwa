@@ -4,7 +4,7 @@
 
 import { usuarioActual, llaveDe } from "./_lib/cuentas.js";
 import { cuerpo, fallo, json } from "./_lib/seguridad.js";
-import { asegurarComisiones, firmarTransaccion } from "./_lib/solana.js";
+import { asegurarComisiones, conexion, firmarTransaccion } from "./_lib/solana.js";
 
 export async function POST(req: Request): Promise<Response> {
   const u = await usuarioActual(req);
@@ -14,6 +14,10 @@ export async function POST(req: Request): Promise<Response> {
   const llave = llaveDe(u);
   try {
     await asegurarComisiones(llave.publicKey).catch((e) => console.error("comisiones", e));
+    // Sin SOL la red descarta la transacción en silencio y la app solo ve "sin conexión".
+    if ((await conexion.getBalance(llave.publicKey)) < 10_000) {
+      return fallo("insufficient funds: la cuenta no tiene SOL para la comisión y el grifo de prueba está vacío.", 503);
+    }
     return json({ tx: firmarTransaccion(tx, llave) });
   } catch (e) {
     return fallo(e instanceof Error ? e.message : "No se pudo firmar.", 400);
