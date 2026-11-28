@@ -11,6 +11,7 @@
   <img src="docs/img/recargar-google.png" alt="Top up with Google (Pollar)" width="260">
 </p>
 <img src="docs/img/demo.png" alt="Guided demo: Diego in New York and Rosa in Cuenca, side by side" width="800">
+<img src="docs/img/hijo-recibos.png" alt="Diego sees every receipt live, verified on Solana" width="800">
 
 ## What is encargo
 
@@ -37,7 +38,10 @@
 | Test USDC mint (6 decimals) | [`Cpubacg4…7Vtcz`](https://explorer.solana.com/address/Cpubacg4MnBiWsDXFN6woF8zcoz1gtU1WHk7eCQ7Vtcz?cluster=devnet) |
 | `fund` · Diego tops up $380 | [`4cPj5JFW…`](https://explorer.solana.com/tx/4cPj5JFWbMt7EF8ZbQsTNVBfxiBuM4Mk71eeUjXSZ2V3zSC9gxX7jMcQV3RAxyvpufe6iQT4xMA2432Bpy4gZuDu?cluster=devnet) |
 | Top up with Google (Pollar) · $10 straight into the vault | [`2FRb6VC7…`](https://explorer.solana.com/tx/2FRb6VC7aF4KfQiFUF32BN4GuXayxLMEYVqeJvoSkNQrsYQTiC9nND5QaZdt24UDJzV5gYuKzGhw9WTn4d1aeFtg?cluster=devnet) |
-<!--TX_DEMO-->
+| `pay` · Rosa pays $5.20 at Coral with a QR | [`oggQo4aT…`](https://explorer.solana.com/tx/oggQo4aTfgvWd8RzgenvH9UN8htQ2HmAhk42fWWsEbBcisAcuXXSEPVjXb8UsMURz591v6S39ZyH9xsvA2PVnev?cluster=devnet) |
+| `reclassify` · Rosa splits it into Food | [`3AmLD6Cx…`](https://explorer.solana.com/tx/3AmLD6CxuWBzoHNsWD84kSadrd4PmVe5ypFr4DJkKqVZLG34Q29wnLcP1UK1VF5YzujCe3FLpjxxT7K22nSFMhPF?cluster=devnet) |
+| `pay` **rejected** · unregistered store (`AccountNotInitialized`) | [`46Ks61we…`](https://explorer.solana.com/tx/46Ks61weaEJGqDKeGUB9ADPyyi15GxiunEsSuBRqP1ae7biCnt9bZ9bmatqoF3NGoQd7xjEomKU1wVfJUwxzidRo?cluster=devnet) |
+| `emergency_pay` · $10 at the pharmacy, from the reserve | [`4w61A3ru…`](https://explorer.solana.com/tx/4w61A3ruqNj2amx94XvNkUF9p4WhaEYGTHMsu3GFgWpUEGyRhxpZxUGPsv5QNsSMLBTYjxLAnandDQiP2QpSPKNZ?cluster=devnet) |
 
 All of these were made from the live app, except `fund` (setup script).
 
