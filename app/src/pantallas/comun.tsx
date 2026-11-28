@@ -78,7 +78,8 @@ export function BotonSalir() {
       type="button"
       className="salir"
       onClick={() => {
-        void salir().then(() => ir("/", { replace: true }));
+        ir("/", { replace: true });
+        void salir();
       }}
     >
       {Iconos.salir}

@@ -52,7 +52,10 @@ export default function EntrarMama() {
         <p className="texto-2" style={{ margin: 0, fontSize: 14 }}>
           Equipo: <code>BENEFICIARIO={ajena.slice(0, 6)}… yarn devnet:setup</code> y recargar la app.
         </p>
-        <Boton variante="borde" style={{ marginTop: "auto" }} onClick={() => setAjena(null)}>
+        <Boton variante="familia" style={{ marginTop: "auto" }} onClick={() => ir("/cuenta/entrar")}>
+          Entrar con mi cuenta
+        </Boton>
+        <Boton variante="borde" onClick={() => setAjena(null)}>
           Volver
         </Boton>
       </Pantalla>
@@ -90,6 +93,10 @@ export default function EntrarMama() {
         />
       ) : (
         <>
+          <Boton variante="familia" onClick={() => ir("/cuenta/entrar")}>
+            Entrar con mi cuenta
+          </Boton>
+          <p className="texto-2" style={{ margin: "4px 0 0", textAlign: "center", fontSize: 15 }}>O mira la demo, sin cuenta:</p>
           {HAY_GOOGLE && <BotonGoogle disabled={conectando} onClick={() => conectar("google")} />}
           <Boton variante={HAY_GOOGLE ? "secundario" : "pollar"} style={{ minHeight: 60, fontSize: 19 }} disabled={conectando} onClick={() => conectar("injected")}>
             {conectando ? "Conectando…" : "Entrar con Phantom"}
@@ -103,7 +110,7 @@ export default function EntrarMama() {
           </button>
         </>
       )}
-      <p style={{ margin: 0, fontSize: 17, textAlign: "center", color: "var(--texto-3)" }}>No tiene que crear claves.</p>
+      {USAR_MOCK && <p style={{ margin: 0, fontSize: 17, textAlign: "center", color: "var(--texto-3)" }}>No tiene que crear claves.</p>}
     </Pantalla>
   );
 }

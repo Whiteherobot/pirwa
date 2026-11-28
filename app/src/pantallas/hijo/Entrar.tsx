@@ -61,6 +61,10 @@ export default function EntrarHijo() {
         <BotonGoogle onClick={() => entrarCon()} />
       ) : (
         <>
+          <Boton variante="familia" onClick={() => ir("/cuenta/entrar")}>
+            Entrar con mi cuenta
+          </Boton>
+          <p className="texto-2" style={{ margin: "4px 0 0", textAlign: "center", fontSize: 15 }}>O mira la demo, sin cuenta:</p>
           {HAY_GOOGLE && (
             <BotonGoogle disabled={conectando} onClick={() => conectar("google")} />
           )}
