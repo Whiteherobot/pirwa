@@ -28,7 +28,12 @@ function grifo(): Keypair {
 /** Da SOL (para comisiones) y, si se pide, USDC de prueba a una cuenta nueva. */
 export async function fondear(destino: PublicKey, sol: number, usdc: bigint): Promise<string> {
   const g = grifo();
-  const tx = new Transaction().add(SystemProgram.transfer({ fromPubkey: g.publicKey, toPubkey: destino, lamports: Math.round(sol * LAMPORTS_PER_SOL) }));
+  // Sin SOL el grifo no puede ni pagar la comisión: mejor un mensaje claro que un fallo raro.
+  if ((await conexion.getBalance(g.publicKey)) < Math.round(sol * LAMPORTS_PER_SOL) + 0.003 * LAMPORTS_PER_SOL) {
+    throw new Error(`El grifo de prueba se quedó sin SOL (${g.publicKey.toBase58()}).`);
+  }
+  const tx = new Transaction();
+  if (sol > 0) tx.add(SystemProgram.transfer({ fromPubkey: g.publicKey, toPubkey: destino, lamports: Math.round(sol * LAMPORTS_PER_SOL) }));
   if (usdc > 0n) {
     const origen = getAssociatedTokenAddressSync(MINT, g.publicKey);
     const ata = getAssociatedTokenAddressSync(MINT, destino);
@@ -47,6 +52,16 @@ export async function fondear(destino: PublicKey, sol: number, usdc: bigint): Pr
 /** Si a la cuenta casi no le queda SOL para comisiones, el grifo le da un poco más. */
 export async function asegurarComisiones(dueno: PublicKey): Promise<void> {
   if ((await conexion.getBalance(dueno)) < 0.01 * LAMPORTS_PER_SOL) await fondear(dueno, 0.02, 0n);
+}
+
+/** Si la cuenta no tiene `minimo` USDC de prueba (o ni siquiera su cuenta de USDC), el grifo le da 500. */
+export async function asegurarUsdc(dueno: PublicKey, minimo: bigint): Promise<void> {
+  const ata = getAssociatedTokenAddressSync(MINT, dueno);
+  const saldo = await conexion
+    .getTokenAccountBalance(ata)
+    .then((r) => BigInt(r.value.amount))
+    .catch(() => 0n);
+  if (saldo < minimo) await fondear(dueno, 0, 500_000_000n);
 }
 
 /**

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { PublicKey } from "@solana/web3.js";
 import { usd } from "@sdk";
-import { activarEncargo, aceptarInvitacion, invitarFamilia, linkInvitacion, type VistaCuenta } from "../../lib/cuenta";
+import { activarEncargo, aceptarInvitacion, asegurarFondos, invitarFamilia, linkInvitacion, type VistaCuenta } from "../../lib/cuenta";
 import { conexion, useSesion } from "../../lib/sesion";
 import { AvisoError, Boton } from "../../ui";
 import { MarcoCuenta, Progreso, type EstadoPaso as EstadoViaje } from "./Marco";
@@ -189,7 +189,10 @@ function CrearEnSolana({ cuenta }: { cuenta: VistaCuenta }) {
         marcar(0, "hecho");
         // 2. Primera recarga (solo si la bóveda está vacía, para no recargar dos veces).
         marcar(1, "haciendo");
-        if ((await cliente.getRemesa()).total === 0n) await cliente.fund(RECARGA);
+        if ((await cliente.getRemesa()).total === 0n) {
+          await asegurarFondos(); // por si el grifo no le dio USDC al registrarse
+          await cliente.fund(RECARGA);
+        }
         marcar(1, "hecho");
         // 3. El servidor comprueba en la cadena y marca el encargo activo.
         marcar(2, "haciendo");

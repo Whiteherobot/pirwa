@@ -50,6 +50,7 @@ export const salirCuenta = () => pedir<{ ok: true }>("cuenta/salir", {});
 export const invitarFamilia = (nombreFamilia: string) => pedir<VistaCuenta>("encargo/invitar", { nombreFamilia });
 export const verInvitacion = (codigo: string) => pedir<Invitacion>(`encargo/invitacion?c=${encodeURIComponent(codigo)}`);
 export const aceptarInvitacion = (codigo: string) => pedir<VistaCuenta>("encargo/aceptar", { codigo });
+export const asegurarFondos = () => pedir<{ ok: true }>("cuenta/fondos", {});
 export const activarEncargo = () => pedir<VistaCuenta>("encargo/activar", {});
 
 /** Link que abre la invitación en el celular de la familia. */
