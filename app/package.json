@@ -14,6 +14,8 @@
     "@phantom/browser-sdk": "^2.0.5",
     "@phantom/chain-interfaces": "^2.0.5",
     "@phantom/react-sdk": "^2.0.5",
+    "@pollar/core": "^0.12.0",
+    "@pollar/react": "^0.12.0",
     "@solana/spl-token": "^0.4.13",
     "@solana/web3.js": "^1.98.0",
     "@types/qrcode": "^1.5.5",

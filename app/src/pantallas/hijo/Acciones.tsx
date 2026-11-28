@@ -1,11 +1,13 @@
 // Hijo · Recargar, Reglas y Retirar. Cada una es una acción que firma el hijo.
 
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { BOLSILLOS, DEVNET, ErrorRemesa, type Bolsillo } from "@sdk";
 import { USAR_MOCK, useSesion } from "../../lib/sesion";
 import { useCarga } from "../../lib/useCarga";
 import { dinero, leerMonto, recortar } from "../../lib/formato";
-import { AvisoError, BarraLimite, Boton, Direccion, Monto, NOMBRE_BOLSILLO, Tarjeta, Volver } from "../../ui";
+import { AvisoError, BarraLimite, Boton, BotonGoogle, Direccion, Monto, NOMBRE_BOLSILLO, Tarjeta, Volver } from "../../ui";
+import { HAY_POLLAR, ProveedorPollar, usePollarSolana } from "../../wallet/pollar";
 import { mensajeDeFallo } from "../mama/Confirmar";
 import { CodigoQR, PideBilletera } from "./comun";
 import { ChipRed } from "../comun";
@@ -41,15 +43,18 @@ function Listo({ texto, firma }: { texto: string; firma?: string }) {
 
 export function Recargar() {
   const { cliente, billetera } = useSesion();
-  const [via, setVia] = useState<"billetera" | "binance">("billetera");
+  const [params, setParams] = useSearchParams();
+  const via = (params.get("via") as "billetera" | "pollar" | "binance" | null) ?? "billetera";
+  const setVia = (v: "billetera" | "pollar" | "binance") => setParams({ via: v }, { replace: true });
   const [texto, setTexto] = useState("100,00");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [hecho, setHecho] = useState<{ monto: bigint; firma: string } | null>(null);
   const { datos: remesa, recargar } = useCarga(() => cliente.getRemesa(), [cliente]);
   const monto = leerMonto(texto);
-  // La bóveda es la cuenta de USDC de la remesa.
-  const boveda = USAR_MOCK ? (remesa?.direccion ?? "") : DEVNET.boveda;
+  // La bóveda es la cuenta asociada de la remesa: se le paga a la dirección de la remesa
+  // (Binance, Pollar o cualquier billetera crean o usan esa cuenta solas).
+  const direccionRemesa = USAR_MOCK ? (remesa?.direccion ?? "") : DEVNET.remesa;
 
   const enviar = async () => {
     if (!monto) return;
@@ -75,12 +80,21 @@ export function Recargar() {
         <button role="tab" aria-selected={via === "billetera"} onClick={() => setVia("billetera")}>
           Billetera
         </button>
+        {HAY_POLLAR && !USAR_MOCK && (
+          <button role="tab" aria-selected={via === "pollar"} onClick={() => setVia("pollar")}>
+            Google
+          </button>
+        )}
         <button role="tab" aria-selected={via === "binance"} onClick={() => setVia("binance")}>
           Binance
         </button>
       </div>
 
-      {via === "billetera" ? (
+      {via === "pollar" && HAY_POLLAR && !USAR_MOCK ? (
+        <ProveedorPollar>
+          <RecargaPollar remesa={direccionRemesa} totalAntes={remesa?.total ?? null} alRecargar={recargar} />
+        </ProveedorPollar>
+      ) : via === "billetera" ? (
         <Tarjeta>
           <div style={{ display: "grid", gap: 14 }}>
             <CampoMonto etiqueta="Monto en dólares" valor={texto} onChange={setTexto} />
@@ -109,14 +123,14 @@ export function Recargar() {
             <li>
               Elige la red <b>Solana</b>. Con otra red la plata se pierde.
             </li>
-            <li>Pega esta dirección de la bóveda de Rosa:</li>
+            <li>Pega esta dirección del encargo de Rosa (cae directo en su bóveda):</li>
           </ol>
-          {boveda && (
+          {direccionRemesa && (
             <div className="qr-caja" style={{ marginTop: 14 }}>
-              <CodigoQR texto={boveda} etiqueta="Código QR de la dirección de la bóveda" />
+              <CodigoQR texto={direccionRemesa} etiqueta="Código QR de la dirección del encargo" />
               <div style={{ display: "grid", gap: 8 }}>
-                <Direccion valor={boveda} />
-                <Boton variante="secundario" style={{ width: "auto" }} onClick={() => navigator.clipboard.writeText(boveda)}>
+                <Direccion valor={direccionRemesa} />
+                <Boton variante="secundario" style={{ width: "auto" }} onClick={() => navigator.clipboard.writeText(direccionRemesa)}>
                   Copiar dirección
                 </Boton>
               </div>
@@ -128,6 +142,95 @@ export function Recargar() {
         </Tarjeta>
       )}
     </>
+  );
+}
+
+/** Pestaña Google: entra con Pollar y le paga a la remesa; la plata cae directo en la bóveda. */
+function RecargaPollar({ remesa, totalAntes, alRecargar }: { remesa: string; totalAntes: bigint | null; alRecargar: () => Promise<unknown> }) {
+  const [texto, setTexto] = useState("20,00");
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+  const [hecho, setHecho] = useState<{ monto: bigint; firma: string } | null>(null);
+  const pollar = usePollarSolana(DEVNET.mint, hecho);
+  const monto = leerMonto(texto);
+  const alcanza = pollar.saldo === null || !monto || pollar.saldo >= monto;
+
+  const enviar = async () => {
+    if (!monto) return;
+    setEnviando(true);
+    setError(null);
+    try {
+      const firma = await pollar.recargar(remesa, monto);
+      setHecho({ monto, firma });
+      // La confirmación tarda unos segundos: se vuelve a leer la bóveda un poco después.
+      setTimeout(() => void alRecargar(), 2500);
+    } catch (e) {
+      setError(e instanceof Error ? e : new Error(String(e)));
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  if (pollar.error) return <Tarjeta>No se pudo conectar con Pollar. Revisa que esta página esté en sus orígenes permitidos.</Tarjeta>;
+  if (!pollar.listo) return <Tarjeta>Conectando con Pollar…</Tarjeta>;
+
+  if (!pollar.dentro) {
+    return (
+      <Tarjeta>
+        <div style={{ display: "grid", gap: 14 }}>
+          <div className="texto-2">
+            Entra con tu cuenta de Google. Pollar te da una billetera sin claves ni frases, y la recarga cae directo en la
+            bóveda de Rosa: un solo paso.
+          </div>
+          <BotonGoogle onClick={pollar.entrar} />
+        </div>
+      </Tarjeta>
+    );
+  }
+
+  if (!pollar.direccion) {
+    return (
+      <Tarjeta>
+        <div style={{ display: "grid", gap: 14 }}>
+          <div className="texto-2">Tu cuenta de Pollar todavía no tiene billetera de Solana.</div>
+          {!pollar.tieneBilletera && (
+            <Boton variante="pollar" onClick={() => void pollar.crearBilletera()}>
+              Crear billetera
+            </Boton>
+          )}
+        </div>
+      </Tarjeta>
+    );
+  }
+
+  return (
+    <Tarjeta>
+      <div style={{ display: "grid", gap: 14 }}>
+        <div className="fila">
+          <span className="texto-2">Tu billetera Pollar</span>
+          <Direccion valor={pollar.direccion} />
+        </div>
+        <div className="fila">
+          <span className="texto-2">Tienes</span>
+          <b>{pollar.saldo === null ? "…" : dinero(pollar.saldo)}</b>
+        </div>
+        <CampoMonto etiqueta="Monto en dólares" valor={texto} onChange={setTexto} />
+        {totalAntes !== null && monto && (
+          <div className="texto-2">
+            La bóveda pasa de {dinero(totalAntes)} a {dinero(totalAntes + monto)}.
+          </div>
+        )}
+        {!alcanza && <div className="cuadra cuadra--no">Tu billetera de Pollar no tiene suficiente USDC de prueba.</div>}
+        <AvisoError error={error} />
+        {hecho && <Listo texto={`Listo: recargaste ${dinero(hecho.monto)} con Google. Rosa ya lo ve.`} firma={hecho.firma} />}
+        <Boton variante="pollar" disabled={!monto || enviando || !alcanza} onClick={enviar}>
+          {enviando ? "Recargando…" : `Recargar ${monto ? dinero(monto) : ""} con Pollar`}
+        </Boton>
+        <button type="button" className="salir" style={{ justifySelf: "center", fontSize: 15 }} onClick={pollar.salir}>
+          Salir de Pollar
+        </button>
+      </div>
+    </Tarjeta>
   );
 }
 
