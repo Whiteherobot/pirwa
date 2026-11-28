@@ -1,12 +1,12 @@
 // Piezas compartidas por las tres partes de la app.
 
 import { useEffect } from "react";
-import { Navigate, Outlet, useNavigate } from "react-router";
+import { Link, Navigate, Outlet, useNavigate } from "react-router";
 import { PROGRAM_ID } from "@sdk";
 import { USAR_MOCK, useSesion, type Rol } from "../lib/sesion";
 import { useCarga } from "../lib/useCarga";
 import { recortar } from "../lib/formato";
-import { Chip, Iconos, Pantalla, TabBar, type Pestana } from "../ui";
+import { Chip, Iconos, Logo, Pantalla, TabBar, type Pestana } from "../ui";
 
 /** En devnet la plata es USDC de prueba: se dice igual en todas las pantallas de dinero. */
 export const ETIQUETA_RED = "USDC de prueba (devnet)";
@@ -45,11 +45,27 @@ function GuardiaDemo({ rol, actual, billetera, entrar }: { rol: Rol; actual: Rol
 export function ConPestanas({ pestanas, ancha }: { pestanas: Pestana[]; ancha?: boolean }) {
   return (
     <Pantalla ancha={ancha} pie={<TabBar pestanas={pestanas} />}>
-      <div className="barra-superior">
-        <BotonSalir />
-      </div>
+      <BarraApp />
       <Outlet />
     </Pantalla>
+  );
+}
+
+/** Barra de arriba: logo, de quién es la pantalla, la red y Salir. */
+function BarraApp() {
+  const { rol, nombres } = useSesion();
+  const quien = rol === "hijo" ? `Panel de ${nombres.hijo}` : rol === "mama" ? nombres.familia : "Caja · Farmacia Don Bosco";
+  return (
+    <header className="barra-app">
+      <Link to="/" aria-label="Ir al inicio">
+        <Logo tam={26} />
+      </Link>
+      <span className="barra-app__rol">{quien}</span>
+      <span className="barra-app__der">
+        {!USAR_MOCK && <Chip tipo="exito">Solana devnet</Chip>}
+        <BotonSalir />
+      </span>
+    </header>
   );
 }
 

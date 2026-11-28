@@ -5,7 +5,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { aceptarInvitacion, entrarCuenta, registrar, verInvitacion, type Invitacion, type RolCuenta } from "../../lib/cuenta";
 import { useSesion } from "../../lib/sesion";
-import { AvisoError, Boton, Logo, Pantalla, Volver } from "../../ui";
+import { AvisoError, Boton } from "../../ui";
+import { ComoFunciona, MarcoCuenta } from "./Marco";
 
 const aError = (e: unknown) => (e instanceof Error ? e : new Error(String(e)));
 
@@ -67,9 +68,7 @@ export function CrearCuenta() {
   };
 
   return (
-    <Pantalla>
-      <Volver a="/" texto="Inicio" />
-      <Logo tam={30} />
+    <MarcoCuenta>
       <h1 className="pantalla__titulo">Crea tu cuenta</h1>
       {inv && <TarjetaInvitacion inv={inv} />}
       <AvisoError error={errorInv} />
@@ -118,8 +117,8 @@ export function CrearCuenta() {
       <p className="texto-2" style={{ textAlign: "center", margin: 0 }}>
         ¿Ya tienes cuenta? <Link to={`/cuenta/entrar${codigo ? `?invitacion=${codigo}` : ""}`}>Entrar</Link>
       </p>
-      <p className="pie-solana">Red de prueba de Solana: tu billetera se crea sola y viene con saldo de prueba.</p>
-    </Pantalla>
+      <p className="marco__nota">Tu billetera de Solana se crea sola, sin claves ni frases. En la red de prueba viene con saldo.</p>
+    </MarcoCuenta>
   );
 }
 
@@ -152,9 +151,7 @@ export function EntrarCuenta() {
   };
 
   return (
-    <Pantalla>
-      <Volver a="/" texto="Inicio" />
-      <Logo tam={30} />
+    <MarcoCuenta>
       <h1 className="pantalla__titulo">Entrar</h1>
       {inv && <TarjetaInvitacion inv={inv} />}
       <form onSubmit={enviar} style={{ display: "grid", gap: 14 }}>
@@ -174,7 +171,7 @@ export function EntrarCuenta() {
       <p className="texto-2" style={{ textAlign: "center", margin: 0 }}>
         ¿No tienes cuenta? <Link to={`/cuenta/crear${codigo ? `?invitacion=${codigo}` : ""}`}>Crear una</Link>
       </p>
-    </Pantalla>
+    </MarcoCuenta>
   );
 }
 
@@ -192,9 +189,8 @@ export function AbrirInvitacion() {
   const puedeAceptarYa = cuenta?.usuario.rol === "familia";
 
   return (
-    <Pantalla>
-      <Logo tam={34} />
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>
+    <MarcoCuenta>
+      <div style={{ display: "grid", gap: 18 }}>
         <AvisoError error={error} />
         {inv && inv.estado !== "invitado" && (
           <>
@@ -238,9 +234,13 @@ export function AbrirInvitacion() {
                 </Boton>
               </>
             )}
+            <div className="marco__viaje-movil">
+              <h2 className="marco__titulo">Con encargo vas a poder</h2>
+              <ComoFunciona para="familia" de={inv.nombreHijo} />
+            </div>
           </>
         )}
       </div>
-    </Pantalla>
+    </MarcoCuenta>
   );
 }

@@ -9,7 +9,8 @@ import { PublicKey } from "@solana/web3.js";
 import { usd } from "@sdk";
 import { activarEncargo, aceptarInvitacion, invitarFamilia, linkInvitacion, type VistaCuenta } from "../../lib/cuenta";
 import { conexion, useSesion } from "../../lib/sesion";
-import { AvisoError, Boton, Logo, Pantalla } from "../../ui";
+import { AvisoError, Boton } from "../../ui";
+import { MarcoCuenta, Progreso, type EstadoPaso as EstadoViaje } from "./Marco";
 import { CodigoQR } from "../hijo/comun";
 import { BotonSalir } from "../comun";
 
@@ -36,14 +37,51 @@ export default function MiEncargo() {
   if (!cuenta) return <Navigate to="/cuenta/entrar" replace />;
   if (cuenta.encargo?.estado === "activo") return <Navigate to={cuenta.usuario.rol === "envia" ? "/hijo" : "/mama"} replace />;
 
+  const viaje = <ProgresoEncargo cuenta={cuenta} />;
   return (
-    <Pantalla>
+    <MarcoCuenta lado={viaje}>
       <div className="fila">
-        <Logo tam={28} />
+        <span className="texto-2">
+          Hola, <b>{cuenta.usuario.nombre}</b>
+        </span>
         <BotonSalir />
       </div>
       {cuenta.usuario.rol === "envia" ? <LadoQueEnvia cuenta={cuenta} /> : <LadoFamilia cuenta={cuenta} />}
-    </Pantalla>
+      <div className="solo-movil marco__viaje-movil">{viaje}</div>
+    </MarcoCuenta>
+  );
+}
+
+/** Dónde va el encargo, de principio a fin: lo que ya pasó, lo que pasa ahora y lo que falta. */
+function ProgresoEncargo({ cuenta }: { cuenta: VistaCuenta }) {
+  const e = cuenta.encargo;
+  const estado = (hecho: boolean, ahora: boolean): EstadoViaje => (hecho ? "hecho" : ahora ? "ahora" : "pendiente");
+  if (cuenta.usuario.rol === "envia") {
+    const fam = e?.nombreFamilia ?? "tu familiar";
+    return (
+      <Progreso
+        titulo={e ? `El encargo de ${fam}` : "Tu encargo"}
+        pasos={[
+          { texto: "Creaste tu cuenta", detalle: "Con tu billetera de Solana lista.", estado: "hecho" },
+          { texto: `Invitas a ${fam}`, detalle: "Le muestras un código QR o le mandas el link.", estado: estado(Boolean(e), !e) },
+          { texto: `${fam} crea su cuenta`, detalle: "Escanea el QR con la cámara de su celular.", estado: estado(e?.estado === "por_crear" || e?.estado === "activo", e?.estado === "invitado") },
+          { texto: "Se crea en Solana y se recarga", detalle: "La bóveda con $380 y sus bolsillos.", estado: estado(e?.estado === "activo", e?.estado === "por_crear") },
+          { texto: "Ves cada recibo en vivo", detalle: `${fam} paga con QR en un toque.`, estado: "pendiente" },
+        ]}
+      />
+    );
+  }
+  const hijo = e?.nombreHijo ?? "tu familiar";
+  return (
+    <Progreso
+      titulo="Tu encargo"
+      pasos={[
+        { texto: "Creaste tu cuenta", estado: "hecho" },
+        { texto: `Te unes al encargo de ${hijo}`, detalle: "Con su código QR o el código que te mandó.", estado: estado(Boolean(e), !e) },
+        { texto: `${hijo} lo crea en Solana`, detalle: "Tu plata queda en una bóveda segura.", estado: estado(e?.estado === "activo", e?.estado === "por_crear") },
+        { texto: "Pagas con QR en un toque", detalle: "Y en casa repartes para qué fue.", estado: "pendiente" },
+      ]}
+    />
   );
 }
 
@@ -205,9 +243,9 @@ function LadoFamilia({ cuenta }: { cuenta: VistaCuenta }) {
   useEsperar(Boolean(e));
   if (e) {
     return (
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 16 }}>
+      <div style={{ display: "grid", gap: 16 }}>
         <h1 className="pantalla__titulo" style={{ fontSize: 34 }}>
-          Hola, {cuenta.usuario.nombre}.
+          Ya casi está.
         </h1>
         <p className="texto-familia" style={{ margin: 0 }}>
           {e.nombreHijo} está armando tu encargo. En unos segundos vas a ver tu plata aquí.

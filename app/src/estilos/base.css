@@ -639,6 +639,7 @@ button {
 .logo__cuadro {
   border-radius: 9px;
   background: var(--accion);
+  color: var(--fondo);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1067,4 +1068,284 @@ button {
   display: grid;
   gap: 10px;
   margin-top: 6px;
+}
+
+/* --- Logo claro (sobre el panel azul) --- */
+.logo--claro .logo__cuadro {
+  background: #fff;
+  color: var(--accion);
+}
+.logo--claro .logo__nombre {
+  color: #fff;
+}
+
+/* --- Marco de cuentas: panel de marca + tarjeta (escritorio) / solo tarjeta (celular) --- */
+.marco {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(360px, 5fr) 7fr;
+  background: var(--fondo);
+}
+.marco__marca {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 40px 48px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 255, 0.10), transparent 60%),
+    var(--accion);
+  color: #fff;
+  overflow: auto;
+}
+.marco__logo {
+  text-decoration: none;
+  align-self: flex-start;
+}
+.marco__lado {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  max-width: 460px;
+}
+.marco__titulo {
+  margin: 0;
+  font-family: var(--f-monto);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: clamp(26px, 2.6vw, 36px);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.marco__pie {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+.marco__recibo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 12px;
+  padding: 16px 18px;
+  border-radius: var(--r-l);
+  background: #fff;
+  color: var(--tinta);
+  box-shadow: 0 18px 40px rgba(10, 20, 60, 0.28);
+  transform: rotate(-1.2deg);
+}
+.marco__recibo small {
+  display: block;
+  color: var(--texto-2);
+  font-size: 14px;
+}
+.marco__recibo-monto {
+  font-family: var(--f-monto);
+  font-stretch: 115%;
+  font-size: 22px;
+}
+.marco__recibo-sello {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 3px 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  color: var(--exito-texto);
+  font-size: 13px;
+  font-weight: 600;
+}
+.marco__contenido {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
+}
+.marco__tarjeta {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px;
+  border: 1px solid var(--linea);
+  border-radius: 24px;
+  background: var(--tarjeta);
+  box-shadow: 0 1px 2px rgba(23, 24, 28, 0.04), 0 12px 32px rgba(23, 24, 28, 0.06);
+}
+.marco__tarjeta .pantalla__titulo {
+  font-size: 30px;
+}
+.marco__logo-movil {
+  display: none;
+  text-decoration: none;
+}
+.marco__nota {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--linea);
+  font-size: 13px;
+  color: var(--texto-3);
+  text-align: center;
+}
+.solo-movil {
+  display: none;
+}
+
+/* Progreso del encargo (en el panel azul; en el celular dentro de la tarjeta) */
+.progreso {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.progreso__paso {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding: 10px 0;
+}
+.progreso__paso:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 44px;
+  bottom: -6px;
+  width: 2px;
+  background: currentColor;
+  opacity: 0.18;
+}
+.progreso__paso b {
+  display: block;
+  font-size: 17px;
+}
+.progreso__paso small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  opacity: 0.78;
+}
+.progreso__marca {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 15px;
+  border: 2px solid currentColor;
+}
+.progreso__paso--pendiente {
+  opacity: 0.55;
+}
+.progreso__paso--hecho .progreso__marca {
+  background: #fff;
+  color: var(--exito);
+  border-color: #fff;
+}
+.progreso__paso--ahora .progreso__marca {
+  background: #fff;
+  color: var(--accion);
+  border-color: #fff;
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.22);
+  animation: latir 1.6s ease-in-out infinite;
+}
+.progreso__paso--info .progreso__marca {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: transparent;
+}
+/* Versión sobre fondo claro (celular) */
+.marco__viaje-movil {
+  padding-top: 16px;
+  border-top: 1px solid var(--linea);
+  color: var(--tinta);
+}
+.marco__viaje-movil .marco__titulo {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+.marco__viaje-movil .progreso__paso--hecho .progreso__marca {
+  background: var(--exito-suave);
+  color: var(--exito-texto);
+  border-color: var(--exito-suave);
+}
+.marco__viaje-movil .progreso__paso--ahora .progreso__marca {
+  background: var(--accion);
+  color: #fff;
+  border-color: var(--accion);
+  box-shadow: 0 0 0 5px var(--accion-suave);
+}
+
+@media (max-width: 899px) {
+  .marco {
+    grid-template-columns: 1fr;
+  }
+  .marco__marca {
+    display: none;
+  }
+  .marco__contenido {
+    align-items: flex-start;
+    padding: 16px;
+  }
+  .marco__tarjeta {
+    padding: 22px 18px;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+  }
+  .marco__logo-movil,
+  .solo-movil {
+    display: block;
+  }
+}
+
+/* --- Barra superior de la app (Diego, Rosa y la caja) --- */
+.barra-app {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--linea);
+}
+.barra-app a {
+  text-decoration: none;
+}
+.barra-app__rol {
+  font-weight: 600;
+  color: var(--texto-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.barra-app__der {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.barra-app__der .chip {
+  align-self: center;
+}
+@media (max-width: 520px) {
+  .barra-app__der .chip {
+    display: none;
+  }
+}
+
+.logo__nombre {
+  color: var(--tinta);
+}
+.logo--claro .logo__nombre {
+  color: #fff;
+}
+
+.marco__viaje-movil .progreso__paso--info .progreso__marca {
+  background: var(--accion-suave);
+  color: var(--accion);
 }

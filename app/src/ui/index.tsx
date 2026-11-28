@@ -199,11 +199,11 @@ export const Iconos = {
 };
 
 /** Logo: cuadro azul con la flecha del encargo y el nombre. */
-export function Logo({ tam = 30 }: { tam?: number }) {
+export function Logo({ tam = 30, claro }: { tam?: number; claro?: boolean }) {
   return (
-    <div className="logo">
+    <div className={`logo ${claro ? "logo--claro" : ""}`}>
       <span className="logo__cuadro" style={{ width: tam, height: tam }}>
-        <svg width={tam * 0.54} height={tam * 0.54} viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width={tam * 0.54} height={tam * 0.54} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 12h12M12 6l6 6-6 6" />
         </svg>
       </span>
