@@ -13,7 +13,12 @@ pub struct Pay<'info> {
     #[account(mut, has_one = beneficiario, has_one = mint)]
     pub remesa: Account<'info, Remesa>,
     pub mint: InterfaceAccount<'info, Mint>,
-    #[account(mut, seeds = [BOVEDA_SEED, remesa.key().as_ref()], bump = remesa.boveda_bump)]
+    #[account(
+        mut,
+        associated_token::mint = mint,
+        associated_token::authority = remesa,
+        associated_token::token_program = token_program,
+    )]
     pub boveda: InterfaceAccount<'info, TokenAccount>,
     #[account(seeds = [COMERCIO_SEED, comercio.wallet.as_ref()], bump = comercio.bump)]
     pub comercio: Account<'info, Comercio>,

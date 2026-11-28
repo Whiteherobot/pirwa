@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::{transfer_checked, Mint, TokenAccount, TokenInterface, TransferChecked};
 
-use crate::{constants::*, error::ErrorCode, state::*};
+use crate::{error::ErrorCode, state::*};
 
 #[derive(Accounts)]
 pub struct Fund<'info> {
@@ -11,7 +11,12 @@ pub struct Fund<'info> {
     pub mint: InterfaceAccount<'info, Mint>,
     #[account(mut, token::mint = mint, token::authority = hijo)]
     pub origen: InterfaceAccount<'info, TokenAccount>,
-    #[account(mut, seeds = [BOVEDA_SEED, remesa.key().as_ref()], bump = remesa.boveda_bump)]
+    #[account(
+        mut,
+        associated_token::mint = mint,
+        associated_token::authority = remesa,
+        associated_token::token_program = token_program,
+    )]
     pub boveda: InterfaceAccount<'info, TokenAccount>,
     pub token_program: Interface<'info, TokenInterface>,
 }

@@ -10,6 +10,26 @@ use {
 };
 
 #[test]
+fn deposito_directo_a_la_remesa_cuenta_como_recarga() {
+    // Pollar (o cualquier billetera) "le paga a la remesa": transfiere a su ATA, que es la bóveda.
+    let mut e = escenario();
+    let ix = anchor_spl::token::spl_token::instruction::transfer(
+        &TOKEN_PROGRAM,
+        &e.hijo_token,
+        &ata(e.remesa, e.mint),
+        &e.hijo.pubkey(),
+        &[],
+        20 * USDC,
+    )
+    .unwrap();
+    enviar(&mut e.svm, ix, &[&e.hijo.insecure_clone()]).unwrap();
+    assert_eq!(saldo(&e.svm, e.boveda), 400 * USDC);
+    // Y se puede gastar como cualquier recarga.
+    pago_en_coral(&mut e, 5_200_000);
+    assert_eq!(saldo(&e.svm, e.boveda), 394_800_000);
+}
+
+#[test]
 fn recarga_llega_a_la_boveda() {
     let e = escenario();
     assert_eq!(saldo(&e.svm, e.boveda), 380 * USDC);

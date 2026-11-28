@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
 
-use crate::{boveda::pagar_desde_boveda, constants::*, error::ErrorCode, state::*};
+use crate::{boveda::pagar_desde_boveda, error::ErrorCode, state::*};
 
 #[derive(Accounts)]
 pub struct Withdraw<'info> {
@@ -9,7 +9,12 @@ pub struct Withdraw<'info> {
     #[account(has_one = hijo, has_one = mint)]
     pub remesa: Account<'info, Remesa>,
     pub mint: InterfaceAccount<'info, Mint>,
-    #[account(mut, seeds = [BOVEDA_SEED, remesa.key().as_ref()], bump = remesa.boveda_bump)]
+    #[account(
+        mut,
+        associated_token::mint = mint,
+        associated_token::authority = remesa,
+        associated_token::token_program = token_program,
+    )]
     pub boveda: InterfaceAccount<'info, TokenAccount>,
     #[account(mut, token::mint = mint, token::authority = hijo)]
     pub destino: InterfaceAccount<'info, TokenAccount>,

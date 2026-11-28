@@ -1,5 +1,8 @@
 use anchor_lang::prelude::*;
-use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
+use anchor_spl::{
+    associated_token::AssociatedToken,
+    token_interface::{Mint, TokenAccount, TokenInterface},
+};
 
 use crate::{constants::*, state::*};
 
@@ -18,17 +21,18 @@ pub struct InitializeRemesa<'info> {
         bump
     )]
     pub remesa: Account<'info, Remesa>,
+    /// La bóveda es la cuenta asociada (ATA) de la remesa para el mint: cualquier
+    /// billetera que le pague a la dirección de la remesa deposita directo aquí.
     #[account(
         init,
         payer = hijo,
-        seeds = [BOVEDA_SEED, remesa.key().as_ref()],
-        bump,
-        token::mint = mint,
-        token::authority = remesa,
-        token::token_program = token_program,
+        associated_token::mint = mint,
+        associated_token::authority = remesa,
+        associated_token::token_program = token_program,
     )]
     pub boveda: InterfaceAccount<'info, TokenAccount>,
     pub token_program: Interface<'info, TokenInterface>,
+    pub associated_token_program: Program<'info, AssociatedToken>,
     pub system_program: Program<'info, System>,
 }
 
@@ -49,6 +53,7 @@ pub fn handle_initialize_remesa(
     }
     remesa.num_recibos = 0;
     remesa.bump = ctx.bumps.remesa;
-    remesa.boveda_bump = ctx.bumps.boveda;
+    // Ya no se usa (la bóveda es una ATA); se deja el campo para no cambiar la cuenta.
+    remesa.boveda_bump = 0;
     Ok(())
 }

@@ -6,7 +6,7 @@ use {
         AccountDeserialize, InstructionData, ToAccountMetas,
     },
     litesvm::LiteSVM,
-    remesa::{state::*, BOVEDA_SEED, COMERCIO_SEED, RECIBO_SEED, REMESA_SEED},
+    remesa::{state::*, COMERCIO_SEED, RECIBO_SEED, REMESA_SEED},
     solana_account::Account,
     solana_keypair::Keypair,
     solana_message::{Message, VersionedMessage},
@@ -16,6 +16,12 @@ use {
 
 pub const USDC: u64 = 1_000_000;
 pub const TOKEN_PROGRAM: Pubkey = anchor_spl::token::ID;
+pub const ATA_PROGRAM: Pubkey = anchor_spl::associated_token::ID;
+
+/// Cuenta asociada (ATA) de `dueno` para `mint`: la bóveda es la ATA de la remesa.
+pub fn ata(dueno: Pubkey, mint: Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[dueno.as_ref(), TOKEN_PROGRAM.as_ref(), mint.as_ref()], &ATA_PROGRAM).0
+}
 
 pub struct Escenario {
     pub svm: LiteSVM,
@@ -148,7 +154,7 @@ pub fn escenario() -> Escenario {
         &[REMESA_SEED, hijo.pubkey().as_ref(), mama.pubkey().as_ref()],
         &remesa::id(),
     );
-    let (boveda, _) = Pubkey::find_program_address(&[BOVEDA_SEED, remesa.as_ref()], &remesa::id());
+    let boveda = ata(remesa, mint);
     let mut e = Escenario { svm, hijo, mama, coral, mint, hijo_token, coral_token, remesa, boveda };
 
     let ix = Instruction::new_with_bytes(
@@ -165,6 +171,7 @@ pub fn escenario() -> Escenario {
             remesa,
             boveda,
             token_program: TOKEN_PROGRAM,
+            associated_token_program: ATA_PROGRAM,
             system_program: system_program::ID,
         }
         .to_account_metas(None),
