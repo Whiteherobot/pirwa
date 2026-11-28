@@ -15,7 +15,7 @@ const MES = new Intl.DateTimeFormat("es-EC", { month: "long" }).format(new Date(
 type Pestana = "recibos" | "bolsillos" | "familia";
 
 export default function PanelHijo() {
-  const { cliente, billetera } = useSesion();
+  const { cliente, billetera, nombres, cuenta } = useSesion();
   const ir = useNavigate();
   const { remesa, recibos, nuevos, error } = useRemesaEnVivo(cliente);
   const [pestana, setPestana] = useState<Pestana>("recibos");
@@ -28,9 +28,9 @@ export default function PanelHijo() {
     <>
       <div className="cabecera-hijo">
         <div>
-          <h1 className="pantalla__titulo">Encargo para Rosa</h1>
+          <h1 className="pantalla__titulo">Encargo para {nombres.familia}</h1>
           <span className="texto-2">
-            Cuenca · Diego {billetera && <Direccion valor={billetera.publicKey} />}
+            {cuenta ? nombres.hijo : "Cuenca · Diego"} {billetera && <Direccion valor={billetera.publicKey} />}
           </span>
         </div>
         {(USAR_MOCK || billetera) && (
@@ -111,12 +111,12 @@ export default function PanelHijo() {
 
       {pestana === "familia" && remesa && (
         <Tarjeta>
-          <b>Rosa Guamán</b>
+          <b>{cuenta ? nombres.familia : "Rosa Guamán"}</b>
           <div className="texto-2">
             Billetera <Direccion valor={remesa.beneficiario} />
           </div>
           <p className="texto-2" style={{ marginBottom: 0 }}>
-            Rosa paga sin pedirte permiso. Tú ves cada recibo al instante y ella reparte en casa para qué fue.
+            {nombres.familia} paga sin pedirte permiso. Tú ves cada recibo al instante y ella reparte en casa para qué fue.
           </p>
         </Tarjeta>
       )}

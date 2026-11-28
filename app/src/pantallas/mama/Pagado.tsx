@@ -2,7 +2,7 @@
 
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { dinero } from "../../lib/formato";
-import { USAR_MOCK } from "../../lib/sesion";
+import { USAR_MOCK, useSesion } from "../../lib/sesion";
 import { Boton, Iconos, Pantalla, SelloSolana } from "../../ui";
 import type { ResultadoPago } from "./Confirmar";
 import Voz from "./Voz";
@@ -10,6 +10,7 @@ import { montoEnPalabras } from "../../lib/voz";
 
 export default function Pagado() {
   const ir = useNavigate();
+  const { nombres } = useSesion();
   const r = useLocation().state as ResultadoPago | null;
   if (!r) return <Navigate to="/mama" replace />;
 
@@ -39,7 +40,7 @@ export default function Pagado() {
         <div style={{ fontSize: 18, color: "#3f4f45" }}>
           Muéstrele esta pantalla al cajero.
           <br />
-          Diego ya recibió el recibo.
+          {nombres.hijo} ya recibió el recibo.
         </div>
         {!USAR_MOCK && <SelloSolana firma={r.firma} />}
       </div>

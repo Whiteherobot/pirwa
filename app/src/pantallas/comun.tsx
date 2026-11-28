@@ -14,10 +14,23 @@ export function ChipRed() {
   return USAR_MOCK ? null : <Chip tipo="dinero">{ETIQUETA_RED}</Chip>;
 }
 
-/** Protege las rutas de un rol. Abrir /mama, /hijo o /comercio directo entra con
- *  la cuenta de demo de ese rol (útil para probar y grabar el video). */
+/** Protege las rutas de un rol.
+ *  - Con cuenta: cada quien a su lado; si su encargo no está activo, a terminar de armarlo.
+ *  - Sin cuenta (demo): abrir /mama, /hijo o /comercio directo entra con la cuenta de demo
+ *    de ese rol (útil para probar y grabar el video). */
 export function GuardiaRol({ rol }: { rol: Rol }) {
-  const { rol: actual, billetera, entrar } = useSesion();
+  const { rol: actual, billetera, entrar, cuenta } = useSesion();
+  if (!USAR_MOCK && cuenta === undefined) return null; // todavía se consulta la sesión
+  if (cuenta && rol !== "comercio") {
+    const suyo = cuenta.usuario.rol === "envia" ? "hijo" : "mama";
+    if (suyo !== rol) return <Navigate to={`/${suyo}`} replace />;
+    if (cuenta.encargo?.estado !== "activo") return <Navigate to="/cuenta/encargo" replace />;
+    return actual === rol ? <Outlet /> : null;
+  }
+  return <GuardiaDemo rol={rol} actual={actual} billetera={billetera} entrar={entrar} />;
+}
+
+function GuardiaDemo({ rol, actual, billetera, entrar }: { rol: Rol; actual: Rol | null; billetera: unknown; entrar: (r: Rol) => void }) {
   // En devnet la mamá firma pagos: sin billetera la mandamos a entrar.
   const debeEntrar = !USAR_MOCK && rol === "mama" && (actual !== rol || !billetera);
   useEffect(() => {
@@ -49,8 +62,7 @@ export function BotonSalir() {
       type="button"
       className="salir"
       onClick={() => {
-        salir();
-        ir("/", { replace: true });
+        void salir().then(() => ir("/", { replace: true }));
       }}
     >
       {Iconos.salir}

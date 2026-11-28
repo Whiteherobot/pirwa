@@ -1000,3 +1000,71 @@ button {
     display: none;
   }
 }
+
+/* --- Cuentas (crear cuenta, mi encargo) --- */
+.opcion {
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 14px 16px;
+  min-height: 72px;
+  gap: 2px;
+}
+.opcion--elegida {
+  border-color: var(--accion);
+  background: var(--accion-suave);
+  box-shadow: 0 0 0 2px var(--accion) inset;
+}
+.pasos-solana {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.paso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--linea);
+  border-radius: var(--r-m);
+  background: var(--tarjeta);
+  font-size: 17px;
+}
+.paso__marca {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  background: var(--neutro-suave);
+  color: var(--texto-3);
+}
+.paso--haciendo .paso__marca {
+  background: var(--accion-suave);
+  color: var(--accion);
+  animation: latir 1.6s ease-in-out infinite;
+}
+.paso--hecho .paso__marca {
+  background: var(--exito-suave);
+  color: var(--exito-texto);
+}
+.paso--pendiente {
+  color: var(--texto-2);
+}
+
+.entrada__entrar {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--accion);
+  padding: 8px 4px;
+}
+.entrada__ctas {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}

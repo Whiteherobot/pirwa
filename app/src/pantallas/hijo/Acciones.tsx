@@ -42,7 +42,7 @@ function Listo({ texto, firma }: { texto: string; firma?: string }) {
 /* ---------- Recargar ---------- */
 
 export function Recargar() {
-  const { cliente, billetera } = useSesion();
+  const { cliente, billetera, nombres } = useSesion();
   const [params, setParams] = useSearchParams();
   const via = (params.get("via") as "billetera" | "pollar" | "binance" | null) ?? "billetera";
   const setVia = (v: "billetera" | "pollar" | "binance") => setParams({ via: v }, { replace: true });
@@ -54,7 +54,8 @@ export function Recargar() {
   const monto = leerMonto(texto);
   // La bóveda es la cuenta asociada de la remesa: se le paga a la dirección de la remesa
   // (Binance, Pollar o cualquier billetera crean o usan esa cuenta solas).
-  const direccionRemesa = USAR_MOCK ? (remesa?.direccion ?? "") : DEVNET.remesa;
+  const { direccionRemesa: remesaSesion } = useSesion();
+  const direccionRemesa = USAR_MOCK ? (remesa?.direccion ?? "") : remesaSesion;
 
   const enviar = async () => {
     if (!monto) return;
@@ -92,7 +93,7 @@ export function Recargar() {
 
       {via === "pollar" && HAY_POLLAR && !USAR_MOCK ? (
         <ProveedorPollar>
-          <RecargaPollar remesa={direccionRemesa} totalAntes={remesa?.total ?? null} alRecargar={recargar} />
+          <RecargaPollar familia={nombres.familia} remesa={direccionRemesa} totalAntes={remesa?.total ?? null} alRecargar={recargar} />
         </ProveedorPollar>
       ) : via === "billetera" ? (
         <Tarjeta>
@@ -105,7 +106,7 @@ export function Recargar() {
             )}
             <PideBilletera />
             <AvisoError error={error} />
-            {hecho && <Listo texto={`Listo: recargaste ${dinero(hecho.monto)}. Rosa ya lo ve.`} firma={hecho.firma} />}
+            {hecho && <Listo texto={`Listo: recargaste ${dinero(hecho.monto)}. ${nombres.familia} ya lo ve.`} firma={hecho.firma} />}
             <Boton disabled={!monto || enviando || (!USAR_MOCK && !billetera)} onClick={enviar}>
               {enviando ? "Recargando…" : `Recargar ${monto ? dinero(monto) : ""}`}
             </Boton>
@@ -123,7 +124,7 @@ export function Recargar() {
             <li>
               Elige la red <b>Solana</b>. Con otra red la plata se pierde.
             </li>
-            <li>Pega esta dirección del encargo de Rosa (cae directo en su bóveda):</li>
+            <li>Pega esta dirección del encargo de {nombres.familia} (cae directo en su bóveda):</li>
           </ol>
           {direccionRemesa && (
             <div className="qr-caja" style={{ marginTop: 14 }}>
@@ -146,7 +147,7 @@ export function Recargar() {
 }
 
 /** Pestaña Google: entra con Pollar y le paga a la remesa; la plata cae directo en la bóveda. */
-function RecargaPollar({ remesa, totalAntes, alRecargar }: { remesa: string; totalAntes: bigint | null; alRecargar: () => Promise<unknown> }) {
+function RecargaPollar({ familia, remesa, totalAntes, alRecargar }: { familia: string; remesa: string; totalAntes: bigint | null; alRecargar: () => Promise<unknown> }) {
   const [texto, setTexto] = useState("20,00");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -180,7 +181,7 @@ function RecargaPollar({ remesa, totalAntes, alRecargar }: { remesa: string; tot
         <div style={{ display: "grid", gap: 14 }}>
           <div className="texto-2">
             Entra con tu cuenta de Google. Pollar te da una billetera sin claves ni frases, y la recarga cae directo en la
-            bóveda de Rosa: un solo paso.
+            bóveda de {familia}: un solo paso.
           </div>
           <BotonGoogle onClick={pollar.entrar} />
         </div>
@@ -222,7 +223,7 @@ function RecargaPollar({ remesa, totalAntes, alRecargar }: { remesa: string; tot
         )}
         {!alcanza && <div className="cuadra cuadra--no">Tu billetera de Pollar no tiene suficiente USDC de prueba.</div>}
         <AvisoError error={error} />
-        {hecho && <Listo texto={`Listo: recargaste ${dinero(hecho.monto)} con Google. Rosa ya lo ve.`} firma={hecho.firma} />}
+        {hecho && <Listo texto={`Listo: recargaste ${dinero(hecho.monto)} con Google. ${familia} ya lo ve.`} firma={hecho.firma} />}
         <Boton variante="pollar" disabled={!monto || enviando || !alcanza} onClick={enviar}>
           {enviando ? "Recargando…" : `Recargar ${monto ? dinero(monto) : ""} con Pollar`}
         </Boton>
@@ -237,7 +238,7 @@ function RecargaPollar({ remesa, totalAntes, alRecargar }: { remesa: string; tot
 /* ---------- Reglas (límites por bolsillo) ---------- */
 
 export function Reglas() {
-  const { cliente, billetera } = useSesion();
+  const { cliente, billetera, nombres } = useSesion();
   const { datos: remesa, error: errorCarga, recargar } = useCarga(() => cliente.getRemesa(), [cliente]);
   const [textos, setTextos] = useState<Partial<Record<Bolsillo, string>>>({});
   const [guardando, setGuardando] = useState<Bolsillo | null>(null);
@@ -264,7 +265,7 @@ export function Reglas() {
       <Volver a="/hijo" />
       <h1 className="pantalla__titulo">Reglas de la plata</h1>
       <p className="texto-2" style={{ margin: 0 }}>
-        Las pones una vez. Rosa paga sin pedirte permiso; tú solo ves el recibo. Cada bolsillo sirve en cualquier comercio registrado.
+        Las pones una vez. {nombres.familia} paga sin pedirte permiso; tú solo ves el recibo. Cada bolsillo sirve en cualquier comercio registrado.
       </p>
       <PideBilletera />
       <AvisoError error={errorCarga ?? error} />
@@ -305,7 +306,7 @@ export function Reglas() {
                 Emergencia
               </b>
               <Monto valor={remesa.emergencia} tam="l" />
-              <div className="texto-2">Reserva para salud, las 24 horas. Te avisa cuando Rosa la usa.</div>
+              <div className="texto-2">Reserva para salud, las 24 horas. Te avisa cuando {nombres.familia} la usa.</div>
             </div>
           </Tarjeta>
         </div>
@@ -317,7 +318,7 @@ export function Reglas() {
 /* ---------- Retirar ---------- */
 
 export function Retirar() {
-  const { cliente, billetera } = useSesion();
+  const { cliente, billetera, nombres } = useSesion();
   const { datos: remesa, recargar } = useCarga(() => cliente.getRemesa(), [cliente]);
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -349,7 +350,7 @@ export function Retirar() {
       <h1 className="pantalla__titulo">Retirar saldo</h1>
       <ChipRed />
       <p className="texto-2" style={{ margin: 0 }}>
-        Saca la plata que Rosa no ha usado. Vuelve a tu billetera y deja de estar disponible para ella. La reserva de emergencia no se retira.
+        Saca la plata que {nombres.familia} no ha usado. Vuelve a tu billetera y deja de estar disponible para ella. La reserva de emergencia no se retira.
       </p>
       {remesa && (
         <Tarjeta>
@@ -377,7 +378,7 @@ export function Retirar() {
             )}
             {monto && !pasa && (
               <div className="fila">
-                <span className="texto-2">A Rosa le quedan</span>
+                <span className="texto-2">A {nombres.familia} le quedan</span>
                 <b>{dinero(disponible - monto)}</b>
               </div>
             )}

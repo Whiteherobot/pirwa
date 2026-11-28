@@ -20,7 +20,7 @@ function saludo() {
 }
 
 export default function InicioMama() {
-  const { cliente } = useSesion();
+  const { cliente, nombres } = useSesion();
   const ir = useNavigate();
   const { datos, error, cargando } = useCarga(
     async () => {
@@ -34,7 +34,7 @@ export default function InicioMama() {
     <>
       <div className="fila">
         <div className="texto-familia">
-          {saludo()}, <b>Rosa</b>
+          {saludo()}, <b>{nombres.familia}</b>
         </div>
         <Boton variante="peligro" style={{ width: "auto", minHeight: 48, fontSize: 18 }} onClick={() => ir("/mama/emergencia")}>
           {Iconos.emergencia}

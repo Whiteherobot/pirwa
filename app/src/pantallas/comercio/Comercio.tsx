@@ -22,7 +22,7 @@ function ListaCobros({ cobros }: { cobros: Recibo[] }) {
     <div>
       {cobros.map((r) => (
         <div key={r.id} className="dato">
-          <span className="texto-2">Rosa G. · {hora(r.fecha)}</span>
+          <span className="texto-2">Pago con encargo · {hora(r.fecha)}</span>
           <b>{dinero(r.monto)}</b>
         </div>
       ))}
@@ -136,7 +136,7 @@ export function Recibido() {
         {r && (
           <>
             <Monto valor={r.monto} tam="xxl" />
-            <div>De Rosa G. · {hora(r.fecha)}</div>
+            <div>Pago con encargo · {hora(r.fecha)}</div>
           </>
         )}
       </div>

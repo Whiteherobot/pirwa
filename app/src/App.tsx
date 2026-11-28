@@ -6,6 +6,8 @@ import { Iconos } from "./ui";
 import { ConPestanas, GuardiaRol } from "./pantallas/comun";
 import Entrada from "./pantallas/Entrada";
 import DemoGuiada from "./pantallas/DemoGuiada";
+import { AbrirInvitacion, CrearCuenta, EntrarCuenta } from "./pantallas/cuenta/Cuenta";
+import MiEncargo from "./pantallas/cuenta/MiEncargo";
 import InicioMama from "./pantallas/mama/Inicio";
 import EntrarMama from "./pantallas/mama/Entrar";
 import Escanear from "./pantallas/mama/Escanear";
@@ -23,6 +25,10 @@ import { Recargar, Reglas, Retirar } from "./pantallas/hijo/Acciones";
 const router = createBrowserRouter([
   { path: "/", element: <Entrada /> },
   { path: "/demo", element: <DemoGuiada /> },
+  { path: "/cuenta/crear", element: <CrearCuenta /> },
+  { path: "/cuenta/entrar", element: <EntrarCuenta /> },
+  { path: "/cuenta/encargo", element: <MiEncargo /> },
+  { path: "/i/:codigo", element: <AbrirInvitacion /> },
   { path: RUTA_VUELTA, element: <Volver /> },
   { path: "/mama/entrar", element: <EntrarMama /> },
   { path: "/hijo/entrar", element: <EntrarHijo /> },

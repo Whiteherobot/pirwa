@@ -2,7 +2,7 @@
 // los tres lados de la app para entrar a mano.
 
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { reiniciarMock } from "@sdk";
 import { Boton, Chip, Logo } from "../ui";
 import { USAR_MOCK, useSesion, type Rol } from "../lib/sesion";
@@ -15,7 +15,7 @@ const ROLES: { rol: Rol; titulo: string; detalle: string }[] = [
 ];
 
 export default function Entrada() {
-  const { entrar } = useSesion();
+  const { entrar, cuenta } = useSesion();
   const ir = useNavigate();
   const [reiniciado, setReiniciado] = useState(false);
 
@@ -23,17 +23,33 @@ export default function Entrada() {
     <div className="entrada">
       <header className="entrada__barra">
         <Logo tam={30} />
-        <Chip tipo={USAR_MOCK ? "dinero" : "exito"}>{USAR_MOCK ? "Datos de prueba" : "En vivo en Solana devnet"}</Chip>
+        {!USAR_MOCK && cuenta !== undefined && (
+          <Link className="entrada__entrar" to={cuenta ? "/cuenta/encargo" : "/cuenta/entrar"}>
+            {cuenta ? `Hola, ${cuenta.usuario.nombre}` : "Entrar"}
+          </Link>
+        )}
       </header>
+      <Chip tipo={USAR_MOCK ? "dinero" : "exito"}>{USAR_MOCK ? "Datos de prueba" : "En vivo en Solana devnet"}</Chip>
 
       <section className="entrada__hero">
         <h1 className="entrada__titulo">
           Mandas <span className="entrada__monto">$380</span> a tu mamá en Cuenca. Ves en qué se gastó cada centavo.
         </h1>
         <p className="entrada__sub">Ella paga con QR en un toque. Tú ves el recibo en vivo en Solana.</p>
-        <Boton variante="familia" className="entrada__cta" onClick={() => ir("/demo")}>
-          Ver demo en vivo
-        </Boton>
+        {USAR_MOCK ? (
+          <Boton variante="familia" className="entrada__cta" onClick={() => ir("/demo")}>
+            Ver demo en vivo
+          </Boton>
+        ) : (
+          <div className="entrada__ctas">
+            <Boton variante="familia" onClick={() => ir(cuenta ? "/cuenta/encargo" : "/cuenta/crear")}>
+              {cuenta ? "Ir a mi encargo" : "Crear mi cuenta"}
+            </Boton>
+            <Boton variante="secundario" onClick={() => ir("/demo")}>
+              Ver demo en vivo
+            </Boton>
+          </div>
+        )}
 
         {/* Lo que ve Diego en Nueva York segundos después de que Rosa paga */}
         <div className="entrada__recibo" aria-label="Ejemplo de recibo">
@@ -61,7 +77,7 @@ export default function Entrada() {
       </section>
 
       <section className="entrada__roles">
-        <h2 className="entrada__h2">O entra por tu lado</h2>
+        <h2 className="entrada__h2">{USAR_MOCK ? "O entra por tu lado" : "O pruébalo sin cuenta, con los datos de la demo"}</h2>
         {ROLES.map((r) => (
           <Boton
             key={r.rol}

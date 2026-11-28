@@ -31,7 +31,7 @@ export function RecibosHijo() {
 }
 
 export function DetalleRecibo() {
-  const { cliente } = useSesion();
+  const { cliente, nombres, cuenta } = useSesion();
   const { id = "" } = useParams();
   const { recibos, error } = useRemesaEnVivo(cliente);
   const r = recibos?.find((x) => x.id === id);
@@ -62,11 +62,11 @@ export function DetalleRecibo() {
           <Tarjeta>
             <div className="dato">
               <span className="texto-2">Pagó</span>
-              <b>Rosa Guamán</b>
+              <b>{cuenta ? nombres.familia : "Rosa Guamán"}</b>
             </div>
             {r.estado === "por_repartir" ? (
               <div className="dato">
-                <span className="color-libre">Por repartir · Rosa tiene 3 días. Si no, sale de la plata libre.</span>
+                <span className="color-libre">Por repartir · {nombres.familia} tiene 3 días. Si no, sale de la plata libre.</span>
               </div>
             ) : (
               BOLSILLOS.filter((b) => r.splits?.[b]).map((b) => (
