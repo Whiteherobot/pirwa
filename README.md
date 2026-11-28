@@ -2,7 +2,7 @@
 
 **Remittances with a budget, on Solana.** Send $380 to your mom in Cuenca and see where every cent went. She pays with a QR in one tap. You see the receipt live, verified on Solana.
 
-**[Live demo](https://remesa-omega.vercel.app)** · **[Guided demo (sender | family side by side)](https://remesa-omega.vercel.app/demo)** · **[Video (1:58)](https://remesa-omega.vercel.app/landing/pirwa-final.mp4)** · **Program:** [`DvBi…H9BL` on devnet](https://explorer.solana.com/address/DvBiRTrsjyuRaiHPrfiSyJQS64qjNDVPu3Zef16xH9BL?cluster=devnet)
+**[Live demo](https://remesa-omega.vercel.app)** · **[Guided demo (sender | family side by side)](https://remesa-omega.vercel.app/demo)** · **[Video (1:58)](https://youtu.be/ZVr6YCxabMs)** · **Program:** [`DvBi…H9BL` on devnet](https://explorer.solana.com/address/DvBiRTrsjyuRaiHPrfiSyJQS64qjNDVPu3Zef16xH9BL?cluster=devnet)
 
 > Built for the Dev3pack Global Hackathon (Nov 27–29, 2026) by a team from Cuenca, Ecuador.
 
