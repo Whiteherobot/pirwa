@@ -31,7 +31,8 @@ export function usePagoEmergencia() {
           emergencia: true,
           firma: recibo.firma,
           reciboId: recibo.id,
-          quedan: (despues.total - despues.emergencia).toString(),
+          // Sale de la reserva: lo que importa es cuánto queda de emergencia.
+          quedan: despues.emergencia.toString(),
           codigo: undefined,
           mensaje: undefined,
         } satisfies ResultadoPago,

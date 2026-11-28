@@ -26,8 +26,9 @@ export default function Pagado() {
         <div style={{ fontSize: 21 }}>a {r.nombre}</div>
         <Voz
           texto={
-            `Listo, pagó ${montoEnPalabras(BigInt(r.monto))} a ${r.nombre}.` +
-            (r.quedan ? ` Le quedan ${montoEnPalabras(BigInt(r.quedan))} para usar.` : "")
+            `Listo, pagó ${montoEnPalabras(BigInt(r.monto))} a ${r.nombre}` +
+            (r.emergencia ? " con la reserva de emergencia." : ".") +
+            (r.quedan ? ` Le quedan ${montoEnPalabras(BigInt(r.quedan))} ${r.emergencia ? "de emergencia" : "para usar"}.` : "")
           }
         />
         {r.emergencia ? (
@@ -44,7 +45,7 @@ export default function Pagado() {
       </div>
       {r.quedan && (
         <div className="fila" style={{ background: "#fff", borderRadius: 18, padding: "16px 18px", fontSize: 19 }}>
-          <span>Le queda para usar</span>
+          <span>{r.emergencia ? "Le queda de emergencia" : "Le queda para usar"}</span>
           <b className="monto" style={{ fontSize: 26, color: "var(--dinero)" }}>
             {dinero(BigInt(r.quedan))}
           </b>
