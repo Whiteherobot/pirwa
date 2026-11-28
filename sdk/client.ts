@@ -71,6 +71,23 @@ class RechazoEnCadena extends Error {
   }
 }
 
+/**
+ * Espera a que la firma quede confirmada consultando su estado cada segundo.
+ * Devuelve el error de la transacción (null si salió bien). Lanza si vence el blockhash.
+ */
+async function confirmarPorConsulta(connection: Connection, firma: string, ultimoBloque: number): Promise<unknown> {
+  for (let i = 0; ; i++) {
+    const { value } = await connection.getSignatureStatuses([firma]);
+    const estado = value[0];
+    if (estado && (estado.confirmationStatus === "confirmed" || estado.confirmationStatus === "finalized")) return estado.err;
+    // Cada tanto se revisa si el blockhash ya venció (la transacción ya no puede entrar).
+    if (i % 5 === 4 && (await connection.getBlockHeight("confirmed")) > ultimoBloque) {
+      throw new Error(`La transacción ${firma} venció sin confirmarse (block height exceeded).`);
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+}
+
 function traducirError(e: unknown): never {
   const err = e as { error?: { errorCode?: { code?: string } }; logs?: string[]; message?: string; firma?: string };
   const txt = [err.error?.errorCode?.code, ...(err.logs ?? []), err.message].join(" ");
@@ -112,22 +129,21 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
   const yo = new PublicKey(op.billetera.publicKey);
   const mint = new PublicKey(op.mint);
 
-  /** Firma y envía sin simular; si el programa la rechaza, lanza RechazoEnCadena con firma y logs. */
-  async function enviarSinSimular(armar: { transaction(): Promise<Transaction> }): Promise<string> {
+  /**
+   * Firma, envía y confirma una transacción armada con Anchor.
+   * La confirmación consulta el estado de la firma cada segundo (HTTP), sin depender del
+   * WebSocket del RPC: el devnet público corta los WebSocket con 429 cuando hay carga.
+   * `simular` = false: va sin simulación previa y, si el programa la rechaza, el rechazo queda
+   * en la red y se lanza RechazoEnCadena con su firma y sus logs.
+   */
+  async function enviar(armar: { transaction(): Promise<Transaction> }, simular = true): Promise<string> {
     const tx = await armar.transaction();
     const { blockhash, lastValidBlockHeight } = await op.connection.getLatestBlockhash("confirmed");
     tx.feePayer = yo;
     tx.recentBlockhash = blockhash;
     const firmada = await op.billetera.signTransaction(tx);
-    const firma = await op.connection.sendRawTransaction(firmada.serialize(), { skipPreflight: true });
-    // web3.js a veces avisa el fallo devolviendo value.err y a veces lanzándolo tal cual: los dos casos son un rechazo.
-    let fallo: unknown = null;
-    try {
-      fallo = (await op.connection.confirmTransaction({ signature: firma, blockhash, lastValidBlockHeight }, "confirmed")).value.err;
-    } catch (e) {
-      if (e instanceof Error) throw e; // expiró o error de red: no es un rechazo del programa
-      fallo = e;
-    }
+    const firma = await op.connection.sendRawTransaction(firmada.serialize(), { skipPreflight: !simular, preflightCommitment: "confirmed", maxRetries: 5 });
+    const fallo = await confirmarPorConsulta(op.connection, firma, lastValidBlockHeight);
     if (!fallo) return firma;
     // Los logs dicen qué regla del programa la rechazó. A veces tardan un momento en estar.
     for (let i = 0; i < 5; i++) {
@@ -138,9 +154,8 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
     throw new RechazoEnCadena(firma, [JSON.stringify(fallo)]);
   }
 
-  /** pay y emergencyPay: con rechazosEnCadena van sin simular; si no, como siempre. */
-  const enviarPago = (armar: { transaction(): Promise<Transaction>; rpc(): Promise<string> }) =>
-    op.rechazosEnCadena ? enviarSinSimular(armar) : armar.rpc();
+  /** pay y emergencyPay: con rechazosEnCadena van sin simular (el rechazo queda en la red). */
+  const enviarPago = (armar: { transaction(): Promise<Transaction> }) => enviar(armar, !op.rechazosEnCadena);
   const remesa = pdaRemesa(new PublicKey(op.hijo), new PublicKey(op.beneficiario));
   const boveda = pdaBoveda(remesa, mint);
   // Recibo: discriminador (8) · remesa (32) · id (8) · comercio (32) …
@@ -193,12 +208,19 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
     },
 
     onRecibo(cb) {
+      // Lo ya visto (id → estado) para no avisar dos veces lo mismo.
+      const vistos = new Map<string, string>();
+      const avisar = (r: Recibo) => {
+        if (vistos.get(r.id) === r.estado) return;
+        vistos.set(r.id, r.estado);
+        cb(r);
+      };
       const id = op.connection.onProgramAccountChange(
         PROGRAM_ID,
         (info) => {
           try {
             const r = program.coder.accounts.decode("recibo", info.accountInfo.data) as CuentaRecibo;
-            if (op.recibosDeComercio ? r.comercio.toBase58() === op.recibosDeComercio : r.remesa.equals(remesa)) cb(aRecibo(info.accountId, r));
+            if (op.recibosDeComercio ? r.comercio.toBase58() === op.recibosDeComercio : r.remesa.equals(remesa)) avisar(aRecibo(info.accountId, r));
           } catch {
             // no es un recibo
           }
@@ -206,7 +228,28 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
         "confirmed",
         [filtroRecibos],
       );
-      return () => void op.connection.removeProgramAccountChangeListener(id);
+      // Respaldo: si el WebSocket del RPC falla (429 en devnet), igual llegan cada 4 s.
+      let vivo = true;
+      let primera = true;
+      const consultar = async () => {
+        try {
+          const todos = await program.account.recibo.all([filtroRecibos]);
+          for (const x of todos) {
+            const r = aRecibo(x.publicKey, x.account);
+            if (primera) vistos.set(r.id, r.estado); // lo que ya estaba no es nuevo
+            else avisar(r);
+          }
+          primera = false;
+        } catch {
+          // red: se reintenta en la próxima vuelta
+        }
+        if (vivo) setTimeout(consultar, 4000);
+      };
+      void consultar();
+      return () => {
+        vivo = false;
+        void op.connection.removeProgramAccountChangeListener(id);
+      };
     },
 
     async getComercio(direccion) {
@@ -222,7 +265,7 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
     },
 
     async fund(monto) {
-      return program.methods
+      return enviar(program.methods
         .fund(aBN(monto))
         .accountsPartial({
           hijo: yo,
@@ -232,7 +275,7 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
           boveda,
           tokenProgram: TOKEN_PROGRAM_ID,
         })
-        .rpc();
+        );
     },
 
     async pay(comercio, monto) {
@@ -264,14 +307,14 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
     },
 
     async registerMerchant(nombre, categoria) {
-      return program.methods
+      return enviar(program.methods
         .registerMerchant(nombre, BOLSILLOS.indexOf(categoria))
         .accountsPartial({ wallet: yo, comercio: pdaComercio(yo), systemProgram: SystemProgram.programId })
-        .rpc();
+        );
     },
 
     async crearRemesa(limites, emergencia) {
-      return program.methods
+      return enviar(program.methods
         .initializeRemesa(
           BOLSILLOS.map((b) => aBN(limites[b])),
           aBN(emergencia),
@@ -286,14 +329,14 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
           associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
           systemProgram: SystemProgram.programId,
         })
-        .rpc();
+        );
     },
 
     async setBolsillo(b, limite) {
-      return program.methods
+      return enviar(program.methods
         .setBolsillo(BOLSILLOS.indexOf(b), aBN(limite))
         .accountsPartial({ hijo: yo, remesa })
-        .rpc();
+        );
     },
 
     async reclassify(reciboId, splits, facturaHash) {
@@ -304,10 +347,10 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
         for (let i = 0; i < 32; i++) hash[i] = parseInt(facturaHash.slice(i * 2, i * 2 + 2), 16);
       }
       try {
-        return await program.methods
+        return await enviar(program.methods
           .reclassify(partes, hash)
           .accountsPartial({ beneficiario: yo, remesa, recibo: new PublicKey(reciboId) })
-          .rpc();
+          );
       } catch (e) {
         traducirError(e);
       }
@@ -343,7 +386,7 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
 
     async withdraw(monto) {
       try {
-        return await program.methods
+        return await enviar(program.methods
           .withdraw(aBN(monto))
           .accountsPartial({
             hijo: yo,
@@ -353,7 +396,7 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
             destino: getAssociatedTokenAddressSync(mint, yo),
             tokenProgram: TOKEN_PROGRAM_ID,
           })
-          .rpc();
+          );
       } catch (e) {
         traducirError(e);
       }
