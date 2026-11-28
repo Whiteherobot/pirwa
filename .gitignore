@@ -10,3 +10,5 @@ test-ledger
 .env
 scripts/.keys
 .vercel
+
+.env*

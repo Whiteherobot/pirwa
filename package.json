@@ -3,7 +3,8 @@
   "private": true,
   "workspaces": [
     "sdk",
-    "scripts"
+    "scripts",
+    "api"
   ],
   "resolutions": {
     "@solana/web3.js": "1.98.0"
