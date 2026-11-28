@@ -1,8 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "yarn install --frozen-lockfile && npm ci --prefix app",
+  "installCommand": "yarn install --frozen-lockfile && npm install --prefix app --no-audit --no-fund",
   "buildCommand": "npm run build --prefix app",
   "outputDirectory": "app/dist",
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
 }
