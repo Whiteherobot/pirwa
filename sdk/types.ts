@@ -59,6 +59,8 @@ export interface Cliente {
   getComercio(direccion: string): Promise<Comercio | null>;
 
   // hijo
+  /** Crea la remesa y su bóveda (una vez por par hijo ↔ beneficiario). */
+  crearRemesa(limites: Record<Bolsillo, bigint>, emergencia: bigint): Promise<string>;
   fund(monto: bigint): Promise<string>; // devuelve la firma de la tx
   setBolsillo(b: Bolsillo, limite: bigint): Promise<string>;
   withdraw(monto: bigint): Promise<string>;

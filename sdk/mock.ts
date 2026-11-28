@@ -184,6 +184,12 @@ export function crearClienteMock(op: { almacen?: Almacen } = {}): Cliente {
       return firmaFalsa();
     },
 
+    async crearRemesa() {
+      // En el mock la remesa de la demo ya existe.
+      await esperar();
+      return firmaFalsa();
+    },
+
     async setBolsillo(b, limite) {
       await esperar();
       leer();

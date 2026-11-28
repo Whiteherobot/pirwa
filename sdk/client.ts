@@ -10,7 +10,7 @@ export const { AnchorProvider, BN, Program } = anchor;
 type BN = InstanceType<typeof anchor.BN>;
 type Program<T extends Idl> = TProgram<T>;
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
-import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { ASSOCIATED_TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import idlJson from "./idl/remesa.json" with { type: "json" };
 import type { Remesa as RemesaPrograma } from "./idl/remesa";
 import {
@@ -100,6 +100,11 @@ export interface OpcionesClienteReal {
    * Cuesta la comisión de la red aunque falle.
    */
   rechazosEnCadena?: boolean;
+  /**
+   * Lado del comercio: listRecibos y onRecibo traen los recibos que le pagaron a esta
+   * wallet desde cualquier remesa, en vez de los de la remesa hijo ↔ beneficiario.
+   */
+  recibosDeComercio?: string;
 }
 
 export function crearClienteReal(op: OpcionesClienteReal): Cliente {
@@ -138,6 +143,10 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
     op.rechazosEnCadena ? enviarSinSimular(armar) : armar.rpc();
   const remesa = pdaRemesa(new PublicKey(op.hijo), new PublicKey(op.beneficiario));
   const boveda = pdaBoveda(remesa, mint);
+  // Recibo: discriminador (8) · remesa (32) · id (8) · comercio (32) …
+  const filtroRecibos = op.recibosDeComercio
+    ? { memcmp: { offset: 48, bytes: op.recibosDeComercio } }
+    : { memcmp: { offset: 8, bytes: remesa.toBase58() } };
 
   type CuentaRecibo = Awaited<ReturnType<typeof program.account.recibo.fetch>>;
   const aRecibo = (direccion: PublicKey, r: CuentaRecibo, firma?: string): Recibo => {
@@ -177,7 +186,7 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
     },
 
     async listRecibos() {
-      const todos = await program.account.recibo.all([{ memcmp: { offset: 8, bytes: remesa.toBase58() } }]);
+      const todos = await program.account.recibo.all([filtroRecibos]);
       return todos
         .sort((a, b) => b.account.id.cmp(a.account.id))
         .map((x) => aRecibo(x.publicKey, x.account));
@@ -189,13 +198,13 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
         (info) => {
           try {
             const r = program.coder.accounts.decode("recibo", info.accountInfo.data) as CuentaRecibo;
-            if (r.remesa.equals(remesa)) cb(aRecibo(info.accountId, r));
+            if (op.recibosDeComercio ? r.comercio.toBase58() === op.recibosDeComercio : r.remesa.equals(remesa)) cb(aRecibo(info.accountId, r));
           } catch {
             // no es un recibo
           }
         },
         "confirmed",
-        [{ memcmp: { offset: 8, bytes: remesa.toBase58() } }],
+        [filtroRecibos],
       );
       return () => void op.connection.removeProgramAccountChangeListener(id);
     },
@@ -258,6 +267,25 @@ export function crearClienteReal(op: OpcionesClienteReal): Cliente {
       return program.methods
         .registerMerchant(nombre, BOLSILLOS.indexOf(categoria))
         .accountsPartial({ wallet: yo, comercio: pdaComercio(yo), systemProgram: SystemProgram.programId })
+        .rpc();
+    },
+
+    async crearRemesa(limites, emergencia) {
+      return program.methods
+        .initializeRemesa(
+          BOLSILLOS.map((b) => aBN(limites[b])),
+          aBN(emergencia),
+        )
+        .accountsPartial({
+          hijo: yo,
+          beneficiario: new PublicKey(op.beneficiario),
+          mint,
+          remesa,
+          boveda,
+          tokenProgram: TOKEN_PROGRAM_ID,
+          associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+          systemProgram: SystemProgram.programId,
+        })
         .rpc();
     },
 
